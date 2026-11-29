@@ -80,6 +80,27 @@ option{background:#0c1936;color:var(--text)}
 .dots i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--gold);opacity:.5}
 .dots i.on{background:var(--gold);opacity:1;box-shadow:0 0 10px var(--gold)}
 .lvl{text-align:center;color:var(--mut);font-size:14px;margin-top:6px}
+/* your own method: steps of the round, the round, and +1 */
+.mth{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 8px;margin-top:8px}
+.mth .mp{font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.mth .mp.on{border-color:var(--gold);color:var(--text);font-weight:600}
+.mth .mp.ok{color:var(--ok);border-color:transparent}
+.mth .mr{font-size:12.5px;color:var(--mut)}
+.mth .mlink{font-size:12.5px;color:var(--gold);text-decoration:underline;text-underline-offset:2px;padding:4px 2px}
+.mth .mplus{font-size:13px;font-weight:700;padding:5px 12px;border-radius:99px;border:1px solid var(--gold);color:var(--gold)}
+.mtot{font-size:13px;font-weight:600;color:var(--gold)}
+.mstep{display:flex;align-items:center;gap:8px;margin-top:10px}
+.mstep select{flex:1;min-width:0;padding-right:30px}
+.mnum{width:22px;flex:none;text-align:center;color:var(--gold);font-weight:700}
+.stepper{display:flex;align-items:center;flex:none;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stepper button{width:34px;height:44px;font-size:20px;color:var(--gold)}
+.stepper button:disabled{opacity:.35}
+.stepper input{width:40px;height:44px;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-weight:700;text-align:center;-moz-appearance:textfield;appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.mdel{width:30px;height:44px;flex:none;color:var(--mut);font-size:16px}
+.mdel:disabled{opacity:.3}
+.madd{width:100%;margin-top:10px}
+.mround{justify-content:center;margin-top:14px;font-size:14px;color:var(--text)}
 .heard{text-align:center;color:#9fd9c0;font-size:14px;min-height:20px;margin:8px 0 2px;direction:rtl}
 .ctl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;margin:10px 0 14px}
 .ctl button{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;color:var(--mut)}
@@ -402,10 +423,10 @@ img.gm-night{filter:sepia(1) hue-rotate(185deg) saturate(1.5) brightness(.55)}
 @media (min-width:1000px){
  main{max-width:1400px}
  #journey,#mine,#feedback,#today>.top,#today>.dua,#today>.card:not(#practice){max-width:760px;margin-left:auto;margin-right:auto}
- #practice{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:repeat(9,auto) 1fr auto;column-gap:24px;align-items:start}
+ #practice{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:repeat(10,auto) 1fr auto;column-gap:24px;align-items:start}
  #practice>*{grid-column:2}
- #practice>#mushaf{grid-column:1;grid-row:1/11;width:100%} /* fill the column; narrowed pages are centred by the auto margins */#practice>#pnav{grid-column:1;grid-row:11}
- #practice>.seg{grid-row:1}#practice>#pickRow{grid-row:2}#practice>#revHead{grid-row:3}#practice>.ayinfo{grid-row:4}#practice>#lvl{grid-row:5}#practice>#heard{grid-row:6}#practice>#ctl{grid-row:7}#practice>#gradeRow{grid-row:8}#practice>#listenRow{grid-row:9}
+ #practice>#mushaf{grid-column:1;grid-row:1/12;width:100%} /* fill the column; narrowed pages are centred by the auto margins */#practice>#pnav{grid-column:1;grid-row:12}
+ #practice>.seg{grid-row:1}#practice>#pickRow{grid-row:2}#practice>#revHead{grid-row:3}#practice>.ayinfo{grid-row:4}#practice>#lvl{grid-row:5}#practice>#mth{grid-row:6}#practice>#heard{grid-row:7}#practice>#ctl{grid-row:8}#practice>#gradeRow{grid-row:9}#practice>#listenRow{grid-row:10}
  #practice.isEmpty>#revHead{grid-column:1/-1}
 }
 body.playing main{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)}
@@ -447,6 +468,7 @@ body.playing main{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)}
   <div class="pnav" id="pnav"><button onclick="turn(1)" id="pnNext">‹ Next page</button><button class="pgBtn" id="pgBtn" onclick="openImm()" aria-label="Open the mushaf full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="pgLbl"></span></button><button onclick="turn(-1)" id="pnPrev">Back ›</button></div>
   <div class="ayinfo"><span id="ref"></span><div class="dots" id="dots"></div></div>
   <div class="lvl" id="lvl"></div>
+  <div class="mth hidden" id="mth"></div>
   <div class="heard" id="heard"></div>
   <div class="ctl" id="ctl">
    <button class="eye" id="eyeBtn" onclick="toggleHide()"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span id="eyeL">Hide</span></button>
@@ -530,6 +552,8 @@ body.playing main{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)}
  <p class="sub">Already know some of the Quran? Mark it here so your journey starts in the right place. Tap again to unmark.</p>
 
  <div class="card"><h2>Daily goal</h2><p class="sub">How many new ayahs would you like to memorise each day?</p><div class="chips" id="goalChips"></div></div>
+ <div class="card" id="methodCard"><h2>Memorisation method</h2><p class="sub">How Learn takes you through each new ayah. Pick one, or build your own.</p>
+  <div class="chips" id="mthChips"></div><div id="mthEdit"></div><p class="sub" id="mthSum" style="margin:14px 0 0"></p></div>
 
  <div class="card"><h2>Look &amp; sound</h2>
   <p class="sub">Page colour</p><div class="chips" id="themeChips"></div>
@@ -652,7 +676,7 @@ body.playing main{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)}
 <script id="app">
 /* ========== SETTINGS: edit these links. Leave one as '' to hide its card. ========== */
 const SETTINGS={
- version:'3.6',
+ version:'3.7',
  communityLink:'https://chat.whatsapp.com/INKnnJ0rrD9AliIeyFUOsa',
  suggestionsLink:'https://chat.whatsapp.com/FeCkj8STUZkHilwuN1XAhy?s=cl&p=i&iam=2',
  appLink:'', /* leave blank to share this site's own address */
@@ -911,8 +935,11 @@ function paint(){
 function updInfo(){if(!Q.length)return;const s=Q[cur.s-1],k=curK(),l=S.lv[k]||0;
  $('sur').value=cur.s;fillAya();$('aya').value=cur.a;
  $('ref').textContent=`${s.name} · Ayah ${cur.a}`;
- $('dots').innerHTML=[1,2,3].map(i=>`<i class="${l>=i?'on':''}"></i>`).join('');
- $('lvl').textContent=mode==='revise'?'Recite from memory, or start any other ayah and it will jump there. Tap a hidden word to peek.':mode==='listen'?(S.rec[k]?'You have a recording of this ayah 🎧':'Tap any ayah on the page to select it.'):l===3?'Memorised ✦':l===0?'New ayah · recite it correctly 3 times':`Learning · ${3-l} more time${3-l>1?'s':''}`;
+ const P=mode==='learn'&&l<3?mPos(k):null;
+ if(P){const id=k+'#'+P.run;if(id!==mthRun){mthRun=id;const h=P.st.t==='m';if(h!==hide){hide=h;peek.clear();paint()}}}else mthRun='';
+ $('dots').innerHTML=P?`<span class="mtot">${P.d}/${P.total}</span>`:[1,2,3].map(i=>`<i class="${l>=i?'on':''}"></i>`).join('');
+ const mr=$('mth');mr.classList.toggle('hidden',!P);mr.innerHTML=P?mthRow(P):'';
+ $('lvl').textContent=P&&mode==='learn'?`${MT[P.st.t].d}${P.st.t==='l'?': tap Hear it':''} · ${P.left} more time${P.left>1?'s':''}`:mode==='revise'?'Recite from memory, or start any other ayah and it will jump there. Tap a hidden word to peek.':mode==='listen'?(S.rec[k]?'You have a recording of this ayah 🎧':'Tap any ayah on the page to select it.'):l===3?'Memorised ✦':l===0?'New ayah · recite it correctly 3 times':`Learning · ${3-l} more time${3-l>1?'s':''}`;
  $('eyeBtn').classList.toggle('on',hide);$('eyeL').textContent=hide?'Show':'Hide';updPageLbl();
  if(mode==='learn'&&S.last!==k){S.last=k;save()}}
 function updPageLbl(){const p=shownPage||pageOf(cur.s,cur.a),f=PG[p]&&ALL[PG[p][0]],two=spreadOn&&PG[p+1];$('pgLbl').innerHTML=`${two?`Pages ${p}–${p+1}`:`Page ${p}`}${f?`<span class="pj"> · Juz ${f.j}</span>`:''}`;immBar()}
@@ -959,7 +986,7 @@ function closeImm(){if(!immOn)return;immOn=false;immFs=false;closeWs();clearTime
 function immUI(show){if(!immOn)return;clearTimeout(immT);const im=$('imm');if(show===undefined)show=im.classList.contains('bare');im.classList.toggle('bare',!show);
  if(show&&!wantMic)immT=setTimeout(()=>{if(immOn&&!wantMic)im.classList.add('bare')},3500)}
 function immBar(){if(!immOn)return;const p=shownPage,f=PG[p]&&ALL[PG[p][0]];
- $('imTitle').textContent=f?Q[f.s-1].name:'';$('imSub').textContent=wantMic?($('heard').textContent||'Listening…'):`${spreadOn&&PG[p+1]?`Pages ${p}–${p+1}`:`Page ${p}`}${f?' · Juz '+f.j:''}`;
+ $('imTitle').textContent=f?Q[f.s-1].name:'';const P=mNow();$('imSub').textContent=wantMic?($('heard').textContent||'Listening…'):`${spreadOn&&PG[p+1]?`Pages ${p}–${p+1}`:`Page ${p}`}${f?' · Juz '+f.j:''}${P?` · ${MT[P.st.t].i} ${P.done}/${P.st.n}`:''}`;
  $('imPlay').textContent=player.on&&!audio.paused?'❚❚':'▶';$('imMic').classList.toggle('live',wantMic);$('imMic').style.display=mode==='listen'?'none':'';
  const ey=$('imEye');ey.style.display=mode==='listen'?'none':'';ey.classList.toggle('on',hide);ey.setAttribute('aria-label',hide?'Show words':'Hide words');
  $('imTheme').textContent=document.documentElement.dataset.tone==='light'?'🌙':'☀️';if(wantMic)immUI(true)}
@@ -990,7 +1017,7 @@ function pickSurah(){if(player.on)stopPlayer();cur={s:+$('sur').value,a:1};reset
 function pickAyah(){if(player.on)stopPlayer();cur.a=+$('aya').value;resetProg();peek.clear();showCur()}
 function stepAyah(d,keep){const i=Math.max(0,Math.min(ALL.length-1,ord(curK())-1+d)),x=ALL[i];cur={s:x.s,a:x.a};resetProg(keep);peek.clear();showCur()}
 function setMode(m){
- mode=m;micOff();stopRecording();closeWs();if(m!=='listen'&&player.on)stopPlayer();
+ mode=m;mthRun='';micOff();stopRecording();closeWs();if(m!=='listen'&&player.on)stopPlayer();
  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
  const pr=$('practice');pr.classList.remove('isEmpty');pr.classList.toggle('listenMode',m==='listen');
  $('pickRow').classList.toggle('hidden',m==='revise');$('revHead').classList.toggle('hidden',m!=='revise');
@@ -1027,18 +1054,82 @@ function grade(d,fromMic){
     else nextRevise();refreshToday()},500)}
   else{resetProg();nextRevise();refreshToday()}
   return}
- const b=S.lv[k]||0,a=Math.max(0,Math.min(3,b+(d>0?1:-1)));
+ const b=S.lv[k]||0;
+ const M=mth();
+ if(M&&(b<3||d<0)){  /* your own method */
+  const P=mPos(k);
+  if(b===3){(S.mp=S.mp||{})[k]=P.total-M.steps[M.steps.length-1].n;S.lv[k]=2;delete S.rv[k];delete S.iv[k];save();  /* memorised but needs work: do the last step again */
+   resetProg();updInfo();paint();$('heard').textContent='Keep at it, you will get there 💛';refreshToday();return}
+  if(d>0&&fromMic){resetProg(true);
+   if(P.st.t==='l'){paint();$('heard').textContent=`🎧 This step is listening: tap Hear it (${P.left} more), or ＋1 if you have listened`;return}
+   mCount(k);return}
+  if(d>0){if(S.mp)delete S.mp[k];memorise(k);refreshToday();return}  /* I know it: memorised already */
+  if(P.d>0){if(P.d>1){S.mp[k]=P.d-1;S.lv[k]=(P.d-1)*2>=P.total?2:1}else{delete S.mp[k];delete S.lv[k]}save()}
+  resetProg();updInfo();paint();$('heard').textContent='Keep at it, you will get there 💛';refreshToday();return}
+ const a=Math.max(0,Math.min(3,b+(d>0?1:-1)));
  if(a)S.lv[k]=a;else delete S.lv[k];
  if(a<3){delete S.rv[k];delete S.iv[k]}
- if(a===3&&b<3){S.iv[k]=1;S.rv[k]=today()+1;S.nw[TK()]=(S.nw[TK()]||0)+1;save();updInfo();burst();
-  if(!checkMilestones(true)){toast(pick(PRAISE));sparks(14)}
-  const nw=S.nw[TK()];if(nw===S.goal)setTimeout(()=>celebrate(['Daily goal reached 🌟',`${nw} new ayahs today. Masha'Allah!`]),900);
-  busyUntil=Date.now()+800;const x=nextNewFrom(k);
-  setTimeout(()=>{if(x&&curK()===k){cur={s:x.s,a:x.a};resetProg(true);peek.clear();showCur()}},600)}
+ if(a===3&&b<3)memorise(k);
  else{save();
   if(d>0&&b===3){busyUntil=Date.now()+600;setTimeout(()=>{if(curK()===k)stepAyah(1,true)},450)}
   else{resetProg(fromMic);updInfo();paint();$('heard').textContent=d>0?`Good! ${3-a} more time${3-a>1?'s':''} to memorise it`:'Keep at it, you will get there 💛'}}
  refreshToday()}
+/* ---------- your own memorisation method ----------
+   A method is a list of steps, each done a number of times, and the whole list repeated for a number of rounds,
+   e.g. read it while looking 5 times, then recite it from memory 3 times, twice over.
+   S.mth = {p:'simple'|preset id|'custom', steps:[{t:'l'|'r'|'m', n}], z:rounds, c:{steps,z} (your own, kept while you try presets)}
+   S.mp[ayah] = how many of the method's repetitions are done for an ayah you are learning. 'simple' (or none) = recite it correctly 3 times. */
+const MT={l:{i:'🎧',n:'Listen',d:'Listen to the reciter',v:'listen to the reciter'},r:{i:'📖',n:'Read',d:'Read it while looking',v:'read it while looking'},m:{i:'🧠',n:'Memory',d:'Recite it from memory',v:'recite it from memory'}};
+const MPRE=[{id:'simple',name:'Simple'},{id:'recall',name:'Read & recall',steps:[{t:'r',n:5},{t:'m',n:3}],z:1},
+ {id:'listen',name:'Listen first',steps:[{t:'l',n:3},{t:'r',n:5},{t:'m',n:3}],z:1},{id:'twenty',name:'20 / 20',steps:[{t:'r',n:20},{t:'m',n:20}],z:1}];
+let mthRun='';
+const times=n=>n===1?'once':n===2?'twice':n+' times';
+function mth(){const m=S.mth;return m&&m.p!=='simple'&&Array.isArray(m.steps)&&m.steps.length?m:null}
+function mPos(k){const m=mth();if(!m)return null;const per=m.steps.reduce((a,x)=>a+x.n,0),total=per*m.z,d=Math.max(0,Math.min((S.mp&&S.mp[k])||0,total-1));
+ const r=Math.floor(d/per);let x=d-r*per,si=0;while(si<m.steps.length-1&&x>=m.steps[si].n){x-=m.steps[si].n;si++}
+ return{m,d,total,r,si,st:m.steps[si],done:x,left:m.steps[si].n-x,run:r*m.steps.length+si}}
+const mNow=()=>{const k=curK();return mode==='learn'&&(S.lv[k]||0)<3?mPos(k):null};
+/* one repetition done (recited with the mic, listened, or +1) */
+function mCount(k){const P=mPos(k);if(!P||(S.lv[k]||0)===3)return;
+ const d=P.d+1;if(d>=P.total){if(S.mp)delete S.mp[k];memorise(k);refreshToday();return}
+ (S.mp=S.mp||{})[k]=d;S.lv[k]=d*2>=P.total?2:1;delete S.rv[k];delete S.iv[k];save();
+ const N=mPos(k);let msg;
+ if(N.run!==P.run){msg=(N.r!==P.r?`Round ${N.r+1} of ${P.m.z} ✦ `:`${MT[N.st.t].i} Now `)+(N.r!==P.r?MT[N.st.t].d:MT[N.st.t].v)+` (${times(N.st.n)})`;toast(msg);if(N.st.t==='l'&&wantMic)micOff()}
+ else msg=`Good! ${N.left} more time${N.left>1?'s':''}`;
+ if(curK()===k){updInfo();paint();$('heard').textContent=msg}
+ refreshToday()}
+function mPlus(){if(!Q.length)return;const k=curK();if(!mNow())return;markDay();mCount(k)}
+function mthRow(P){const m=P.m;
+ return m.steps.map((x,i)=>{const dn=i<P.si?x.n:i===P.si?P.done:0;return`<span class="mp${i===P.si?' on':''}${dn>=x.n?' ok':''}">${dn>=x.n?'✓':MT[x.t].i} ${dn}/${x.n}</span>`}).join('')
+  +(m.z>1?`<span class="mr">Round ${P.r+1} of ${m.z}</span>`:'')+`<button class="mplus" onclick="mPlus()" aria-label="Count one by hand">＋1</button><button class="mlink" onclick="openMethod()">Method</button>`}
+function openMethod(){tab('mine');requestAnimationFrame(()=>{const c=$('methodCard');if(c)c.scrollIntoView({block:'start'})})}
+/* the Memorisation method card in My Hifdh */
+function methodUI(){const box=$('mthChips');if(!box)return;const cp=(S.mth&&S.mth.p)||'simple',m=mth();
+ box.innerHTML=MPRE.map(x=>`<button class="${cp===x.id?'on':''}" onclick="mPick('${x.id}')">${x.name}</button>`).join('')+`<button class="${cp==='custom'?'on':''}" onclick="mPick('custom')">✎ My own</button>`;
+ const st=(f,v,lo,hi,lbl)=>`<div class="stepper"><button onclick="${f}${v-1})" aria-label="Fewer"${v<=lo?' disabled':''}>−</button><input type="number" inputmode="numeric" min="${lo}" max="${hi}" value="${v}" onchange="${f}this.value)" aria-label="${lbl}"><button onclick="${f}${v+1})" aria-label="More"${v>=hi?' disabled':''}>+</button></div>`;
+ $('mthEdit').innerHTML=m?m.steps.map((x,i)=>`<div class="mstep"><span class="mnum">${i+1}</span><select onchange="mSet(${i},'t',this.value)" aria-label="Step ${i+1}">${Object.keys(MT).map(t=>`<option value="${t}"${x.t===t?' selected':''}>${MT[t].i}${innerWidth<360?'':' '+MT[t].n}</option>`).join('')}</select>${st(`mSet(${i},'n',`,x.n,1,99,'Times')}<button class="mdel" onclick="mDel(${i})" aria-label="Remove step ${i+1}"${m.steps.length<2?' disabled':''}>✕</button></div>`).join('')
+  +(m.steps.length<6?`<button class="soft madd" onclick="mAdd()">＋ Add a step</button>`:'')
+  +`<div class="mstep mround"><span>Repeat all of this</span>${st(`mSet(-1,'z',`,m.z,1,20,'Rounds')}<span>${m.z>1?'times':'time'}</span></div>`:'';
+ if(!m){$('mthSum').textContent='Each new ayah: recite it correctly 3 times, looking or from memory. Tap Recite and Hifdh counts for you.';return}
+ const per=m.steps.reduce((a,x)=>a+x.n,0);
+ $('mthSum').innerHTML=`Each new ayah: ${m.steps.map(x=>`${MT[x.t].i} ${MT[x.t].v} ${times(x.n)}`).join(' → ')}${m.z>1?`. Repeat all of this ${times(m.z)}: ${per*m.z} in all`:''}.<br>Words show for reading and hide for reciting from memory by themselves. Reciting with Recite and listening with Hear it count by themselves; ＋1 counts one by hand. "I know it ✓" marks an ayah you already know.`}
+function mApply(){save();methodUI();mthRun='';if(Q.length){updInfo();paint()}}
+function mPick(id){const o=S.mth||{},c=o.c&&o.c.steps&&o.c.steps.length?o.c:null;
+ if(id==='simple')S.mth=Object.assign({},o,{p:'simple'});
+ else if(id==='custom'){const b=c||(mth()?{steps:o.steps,z:o.z}:{steps:[{t:'r',n:3},{t:'m',n:3}],z:1});S.mth={p:'custom',steps:b.steps.map(x=>({...x})),z:b.z||1,c:{steps:b.steps.map(x=>({...x})),z:b.z||1}}}
+ else{const x=MPRE.find(x=>x.id===id);if(!x)return;S.mth={p:id,steps:x.steps.map(x=>({...x})),z:x.z,c:o.c}}
+ mApply()}
+function mSet(i,f,v){const m=mth();if(!m)return;
+ if(f==='t'&&MT[v])m.steps[i].t=v;else if(f==='n')m.steps[i].n=Math.max(1,Math.min(99,Math.round(+v)||1));else if(f==='z')m.z=Math.max(1,Math.min(20,Math.round(+v)||1));
+ m.p='custom';m.c={steps:m.steps.map(x=>({...x})),z:m.z};mApply()}
+function mAdd(){const m=mth();if(!m||m.steps.length>=6)return;const l=m.steps[m.steps.length-1];m.steps.push({t:l&&l.t==='m'?'r':'m',n:3});mSet(0,'')}
+function mDel(i){const m=mth();if(!m||m.steps.length<2)return;m.steps.splice(i,1);mSet(0,'')}
+/* an ayah is memorised: schedule its first revision, celebrate, move on to the next new ayah */
+function memorise(k){S.lv[k]=3;S.iv[k]=1;S.rv[k]=today()+1;S.nw[TK()]=(S.nw[TK()]||0)+1;save();updInfo();burst();
+ if(!checkMilestones(true)){toast(pick(PRAISE));sparks(14)}
+ const nw=S.nw[TK()];if(nw===S.goal)setTimeout(()=>celebrate(['Daily goal reached 🌟',`${nw} new ayahs today. Masha'Allah!`]),900);
+ busyUntil=Date.now()+800;const x=nextNewFrom(k);
+ setTimeout(()=>{if(x&&curK()===k){cur={s:x.s,a:x.a};resetProg(true);peek.clear();showCur()}},600)}
 function burst(){const pr=$('practice');pr.classList.add('burst');setTimeout(()=>pr.classList.remove('burst'),700)}
 
 /* ---------- voice recognition (live word highlighting) ---------- */
@@ -1199,17 +1290,17 @@ function stopAll(){micOff();stopRecording()}
 /* ---------- listening: reciters & my recordings ---------- */
 const audio=new Audio(),pre=new Audio();audio.preload='auto';pre.preload='auto';
 const SILENT='data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==';
-let player={on:false,src:'',list:[],i:0,left:1,k:'',single:false};
+let player={on:false,src:'',list:[],i:0,left:1,reps:1,k:'',single:false};
 const recInfo=()=>RECITERS.find(r=>r[0]===S.reciter)||RECITERS[0];
 const recUrl=(s,a)=>`https://everyayah.com/data/${recInfo()[0]}/${p3(s)}${p3(a)}.mp3`;
 function unlockAudio(){try{audio.src=SILENT;const p=audio.play();if(p)p.catch(()=>{})}catch(e){}}
-function startPlayer(src,fromK,single){
+function startPlayer(src,fromK,single,listens){
  micOff();stopRecording();
  const[s,a0]=fromK.split(':').map(Number),n=Q[s-1].a.length,list=[];
  if(single)list.push({s,a:a0});else for(let a=a0;a<=n;a++){if(src==='mine'&&!S.rec[K(s,a)])continue;list.push({s,a})}
  if(!list.length){toast(src==='mine'?'No recordings from this ayah onwards in this surah yet. Use Record in Learn.':'Nothing to play');return}
  if(src==='reciter'&&!single&&list[0].a===1&&s!==1&&s!==9)list.unshift({s,a:1,b:true});
- player={on:true,src,list,i:0,left:S.rep||1,k:'',single:!!single};
+ const reps=listens||S.rep||1;player={on:true,src,list,i:0,left:reps,reps,k:'',single:!!single,mth:!!listens};
  document.body.classList.add('playing');$('player').classList.add('on');if(immOn||innerWidth>=700)requestAnimationFrame(relayout);playItem()}
 async function playItem(){
  if(!player.on)return;const it=player.list[player.i];if(!it){finishPlayer();return}
@@ -1220,17 +1311,18 @@ async function playItem(){
  let url;
  if(player.src==='reciter')url=it.b?`https://everyayah.com/data/${recInfo()[0]}/001001.mp3`:recUrl(it.s,it.a);
  else{const key=player.src==='clip'?player.clip:k;url=urls[key];if(!url){try{const b=await getRec(key);if(b)url=urls[key]=URL.createObjectURL(b)}catch(e){}}
-  if(!player.on)return;if(!url){if(player.src==='clip'){toast('That recording is not on this phone');stopPlayer();return}player.i++;player.left=S.rep||1;return playItem()}}
+  if(!player.on)return;if(!url){if(player.src==='clip'){toast('That recording is not on this phone');stopPlayer();return}player.i++;player.left=player.reps;return playItem()}}
  audio.src=url;const pr=audio.play();if(pr)pr.catch(err=>{if(player.on&&err&&err.name==='NotAllowedError'){updPlayerUI();toast('Tap ▶ to play')}});
  const nx=player.list[player.i+1];if(nx&&player.src==='reciter'){try{pre.src=nx.b?url:recUrl(nx.s,nx.a);pre.load()}catch(e){}}
  mediaMeta(it)}
 audio.addEventListener('ended',()=>{if(!player.on||audio.src.startsWith('data:'))return;const it=player.list[player.i];
+ if(player.mth&&it&&!it.b){const k=K(it.s,it.a);markDay();mCount(k);const P=mPos(k);if(!P||P.st.t!=='l'||(S.lv[k]||0)===3)player.left=1}  /* a listen for your method; stop once the step is done */
  if(it&&!it.b&&player.left>1){player.left--;audio.currentTime=0;const p=audio.play();if(p)p.catch(()=>{});updPlayerUI();return}
- player.i++;player.left=S.rep||1;playItem()});
+ player.i++;player.left=player.reps;playItem()});
 let plErr=0;
 audio.addEventListener('error',()=>{if(!player.on||!audio.src||audio.src.startsWith('data:'))return;const it=player.list[player.i];
  /* one missing file: skip it; two in a row usually means no internet, so stop */
- if(player.src==='reciter'&&++plErr<2&&player.list[player.i+1]){toast(it&&it.b?'Could not load the bismillah, skipping it':`Could not load ayah ${it?it.a:''}, skipping it`);player.i++;player.left=S.rep||1;playItem();return}
+ if(player.src==='reciter'&&++plErr<2&&player.list[player.i+1]){toast(it&&it.b?'Could not load the bismillah, skipping it':`Could not load ayah ${it?it.a:''}, skipping it`);player.i++;player.left=player.reps;playItem();return}
  plErr=0;toast(player.src==='reciter'?'Could not play the recitation. Check your internet connection.':'Could not play this recording.');stopPlayer()});
 audio.addEventListener('playing',()=>{plErr=0});
 audio.addEventListener('play',()=>updPlayerUI());audio.addEventListener('pause',()=>updPlayerUI());
@@ -1238,19 +1330,19 @@ function finishPlayer(){const s=player.list.length&&player.list[player.list.leng
 function stopPlayer(){player.on=false;player.k='';try{audio.pause()}catch(e){}$('player').classList.remove('on');document.body.classList.remove('playing');paint();immBar();if(immOn||innerWidth>=700)requestAnimationFrame(relayout)}
 function togglePause(){if(!player.on)return;if(audio.paused){const p=audio.play();if(p)p.catch(()=>{})}else audio.pause()}
 function updPlayerUI(){if(!player.on)return;const it=player.list[player.i];if(!it)return;
- $('plT').textContent=it.b?'Bismillah':`${Q[it.s-1].name} · Ayah ${it.a}${player.src!=='clip'&&(S.rep||1)>1?` · ${(S.rep||1)-player.left+1}/${S.rep}`:''}`;
+ $('plT').textContent=it.b?'Bismillah':`${Q[it.s-1].name} · Ayah ${it.a}${player.src!=='clip'&&player.reps>1?` · ${player.reps-player.left+1}/${player.reps}`:''}`;
  $('plS').textContent=player.src==='reciter'?recInfo()[1]:player.src==='clip'?'My voice (that time)':'My recordings';
- $('plR').textContent=`🔁 ${S.rep||1}×`;$('plP').textContent=audio.paused?'▶':'❚❚';immBar()}
+ $('plR').textContent=`🔁 ${player.mth?player.reps:S.rep||1}×`;$('plP').textContent=audio.paused?'▶':'❚❚';immBar()}
 function mediaMeta(it){try{if(!('mediaSession' in navigator)||!window.MediaMetadata)return;
  navigator.mediaSession.metadata=new MediaMetadata({title:it.b?'Bismillah':`${Q[it.s-1].name} ${it.a}`,artist:player.src==='reciter'?recInfo()[1]:'My recordings',album:'Hifdh',artwork:[{src:'icon.png',sizes:'512x512',type:'image/png'}]});
  navigator.mediaSession.setActionHandler('play',()=>audio.play());navigator.mediaSession.setActionHandler('pause',()=>audio.pause());
- navigator.mediaSession.setActionHandler('nexttrack',()=>{player.i++;player.left=S.rep||1;playItem()});
- navigator.mediaSession.setActionHandler('previoustrack',()=>{player.i=Math.max(0,player.i-1);player.left=S.rep||1;playItem()})}catch(e){}}
-function hearAyah(){if(!Q.length)return;startPlayer('reciter',curK(),true)}
+ navigator.mediaSession.setActionHandler('nexttrack',()=>{player.i++;player.left=player.reps;playItem()});
+ navigator.mediaSession.setActionHandler('previoustrack',()=>{player.i=Math.max(0,player.i-1);player.left=player.reps;playItem()})}catch(e){}}
+function hearAyah(){if(!Q.length)return;const P=mNow();if(P&&P.st.t==='l'){startPlayer('reciter',curK(),true,P.left);return}startPlayer('reciter',curK(),true)}
 function playMine(){if(!Q.length)return;if(!S.rec[curK()]){toast('No recording for this ayah yet. Tap Record first.');return}unlockAudio();startPlayer('mine',curK(),true)}
 function playFrom(src){if(!Q.length)return;if(src==='mine')unlockAudio();startPlayer(src,curK(),false)}
 function setReciter(f){S.reciter=f;save();fillSettings();if(player.on&&player.src==='reciter'){const it=player.list[player.i];startPlayer('reciter',K(it.s,it.a),player.single)}}
-function setRepeat(n){S.rep=n;save();fillSettings();if(player.on){player.left=n;updPlayerUI()}}
+function setRepeat(n){S.rep=n;save();fillSettings();if(player.on&&!player.mth){player.reps=player.left=n;updPlayerUI()}}
 function cycleRepeat(){const i=REPEATS.indexOf(S.rep||1);setRepeat(REPEATS[(i+1)%REPEATS.length])}
 function fillSettings(){const ro=RECITERS.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join(''),po=REPEATS.map(n=>`<option value="${n}">${n===1?'Once':n+' times'}</option>`).join('');
  ['recSel','recSel2'].forEach(id=>{const el=$(id);if(!el)return;if(!el.options.length)el.innerHTML=ro;el.value=recInfo()[0]});
@@ -1325,11 +1417,12 @@ function practiseSurah(s){tab('today');setMode('learn');const f=Q[s-1].a.findInd
 
 /* ---------- My Hifdh ---------- */
 function markKeys(keys,on){const t=today();let c=0;const win=Math.max(14,Math.ceil(keys.length/40));
- keys.forEach(k=>{if(on){if(S.lv[k]!==3){S.lv[k]=3;S.iv[k]=7;S.rv[k]=t+1+(c%win);c++}}else if(S.lv[k]){delete S.lv[k];delete S.rv[k];delete S.iv[k];c++}});
+ keys.forEach(k=>{if(S.mp)delete S.mp[k];if(on){if(S.lv[k]!==3){S.lv[k]=3;S.iv[k]=7;S.rv[k]=t+1+(c%win);c++}}else if(S.lv[k]){delete S.lv[k];delete S.rv[k];delete S.iv[k];c++}});
  checkMilestones(false);save();markGrids();refreshToday();if(mode!=='revise'){updInfo();paint()}
  toast(on?`Marked ${fmt(c)} ayah${c===1?'':'s'} as known ✦`:`Unmarked ${fmt(c)} ayah${c===1?'':'s'}`)}
 function toggleKeys(keys,label){if(keys.every(k=>S.lv[k]===3)){if(confirm(`Unmark ${label}?`))markKeys(keys,false)}else markKeys(keys,true)}
 function markGrids(){if(!Q.length)return;const st=stats();
+ methodUI();
  $('goalChips').innerHTML=[3,5,10,20].map(n=>`<button class="${S.goal===n?'on':''}" onclick="S.goal=${n};save();markGrids();refreshToday()">${n} a day</button>`).join('');
  $('jgrid').innerHTML=Array.from({length:30},(_,i)=>{const j=i+1,pc=Math.round(st.jd[j]/JT[j]*100);return`<button class="${pc===100?'full':''}" style="background:linear-gradient(to top,rgba(232,198,110,.9) ${pc}%,rgba(255,255,255,.05) ${pc}%)" onclick="toggleKeys(juzKeys(${j}),'Juz ${j}')">${j}</button>`}).join('');
  const f=$('sfilter').value.trim().toLowerCase();
@@ -1354,7 +1447,7 @@ async function importData(f){if(!f)return;
  catch(e){toast('That file is not a Hifdh backup')}
  $('impFile').value=''}
 async function resetAll(){if(!confirm('Reset ALL progress and recordings on this phone?'))return;if(!confirm('Are you sure? This cannot be undone.'))return;
- const g=S.goal,sup=S.sup;localStorage.removeItem(KEY);S=loadS();S.goal=g;if(sup)S.sup=sup;save();  /* starting over keeps a supporter code */try{await clearRecs()}catch(e){}refreshAll();toast('Progress reset. A fresh start, bismillah ✦')}
+ const g=S.goal,sup=S.sup,mt=S.mth,sp=S.spread;localStorage.removeItem(KEY);S=loadS();S.goal=g;if(sup)S.sup=sup;if(mt)S.mth=mt;if(sp===false)S.spread=false;save();  /* starting over keeps a supporter code and your method */try{await clearRecs()}catch(e){}refreshAll();toast('Progress reset. A fresh start, bismillah ✦')}
 
 /* ---------- feedback & updates ---------- */
 function setupFeedback(){
@@ -1413,7 +1506,7 @@ function goPractise(k){tab('today');if(mode==='listen')setMode('learn');const[s,
  if(mode==='revise')reviseGoTo(s,a);else selectAyah(s,a);setTimeout(()=>$('practice').scrollIntoView({behavior:'smooth',block:'start'}),60)}
 function misPlay(w){const r=misCur();if(!r)return;
  if(w==='reciter'){startPlayer('reciter',r.k,true);return}
- if(r.v){unlockAudio();const[s,a]=r.k.split(':').map(Number);micOff();stopRecording();player={on:true,src:'clip',clip:'mis:'+r.id,list:[{s,a}],i:0,left:1,k:'',single:true};document.body.classList.add('playing');$('player').classList.add('on');playItem();return}
+ if(r.v){unlockAudio();const[s,a]=r.k.split(':').map(Number);micOff();stopRecording();player={on:true,src:'clip',clip:'mis:'+r.id,list:[{s,a}],i:0,left:1,reps:1,k:'',single:true};document.body.classList.add('playing');$('player').classList.add('on');playItem();return}
  if(S.rec[r.k]){unlockAudio();startPlayer('mine',r.k,true);return}
  toast(S.keepVoice?'No recording was kept for this one.':'Turn on "Keep my voice with each mistake", or use Record in Learn.')}
 /* optional: record your voice while the app checks it, one clip per ayah attempt; kept only when that attempt has mistakes (newest 30) */
