@@ -379,6 +379,26 @@ body.mrOn .player{z-index:47;bottom:calc(env(safe-area-inset-bottom) + 10px)}
 .mrB{margin-top:12px}
 .mrB button{padding:12px 8px;font-size:15px}
 .mrN{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--mut);font-size:13px}
+/* ---- tafseer ---- */
+.refw{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.tfBtn{font-size:12.5px;font-weight:600;color:var(--gold);border:1px solid var(--line);border-radius:99px;padding:4px 10px;white-space:nowrap}
+.tfIn{max-width:720px}
+.tfIn .mrW{font-size:25px;line-height:2.1}
+.tfSel{margin-top:6px;font-size:16px;padding:9px 12px;border-radius:12px;color:var(--ink);background-color:rgba(0,0,0,.03)}
+.tfTr{font-size:16px;line-height:1.65;margin-top:8px;color:var(--ink)}
+.tfBody{font-size:15.5px;line-height:1.75;margin-top:8px;color:var(--ink);overflow-wrap:break-word}
+.tfBody p,.tfBody div{margin:0 0 10px}
+.tfBody h4{font:700 17px/1.4 "Cormorant Garamond",serif;color:var(--gold);margin:14px 0 6px}
+.tfBody ul,.tfBody ol{margin:0 0 10px;padding-inline-start:22px}
+.tfNote{font-size:12.5px;color:var(--mut);margin:8px 0 0}
+.tfWait{color:var(--mut);font-style:italic}
+.tfCr{font-size:11.5px;color:var(--mut);margin:12px 0 2px}
+.ur{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting",serif;line-height:2.25}
+.tfBody.ur,.tfTr.ur{font-size:17px}
+.arb{font-family:"Amiri","UthmanicHafs",serif;line-height:1.95;font-size:1.12em}
+.wsRow{gap:8px}
+.wsRow .soft{margin-top:12px}
+.wsM.ur{font-size:20px;line-height:2;font-weight:400}
 .mrN button{padding:8px 11px;border-radius:12px;border:1px solid var(--line);color:var(--text);font-size:13px}
 .mrN button:disabled{opacity:.3}
 .sub a{color:var(--gold)}
@@ -466,7 +486,7 @@ body.playing main{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)}
   <div class="revhead hidden" id="revHead"></div>
   <div class="mushaf" id="mushaf"><div class="mpage"><div class="mload">Loading the Quran…</div></div></div>
   <div class="pnav" id="pnav"><button onclick="turn(1)" id="pnNext">‹ Next page</button><button class="pgBtn" id="pgBtn" onclick="openImm()" aria-label="Open the mushaf full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="pgLbl"></span></button><button onclick="turn(-1)" id="pnPrev">Back ›</button></div>
-  <div class="ayinfo"><span id="ref"></span><div class="dots" id="dots"></div></div>
+  <div class="ayinfo"><span class="refw"><span id="ref"></span><button class="tfBtn" onclick="openTf()" aria-label="Tafseer of this ayah">📖 Tafseer</button></span><div class="dots" id="dots"></div></div>
   <div class="lvl" id="lvl"></div>
   <div class="mth hidden" id="mth"></div>
   <div class="heard" id="heard"></div>
@@ -551,6 +571,8 @@ body.playing main{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)}
  <h1 class="title">My Hifdh</h1>
  <p class="sub">Already know some of the Quran? Mark it here so your journey starts in the right place. Tap again to unmark.</p>
 
+ <div class="card" id="langCard"><h2>Language · زبان</h2><p class="sub">For word meanings, the translation and tafseer.</p><div class="chips" id="langChips"></div></div>
+
  <div class="card"><h2>Daily goal</h2><p class="sub">How many new ayahs would you like to memorise each day?</p><div class="chips" id="goalChips"></div></div>
  <div class="card" id="methodCard"><h2>Memorisation method</h2><p class="sub">How Learn takes you through each new ayah. Pick one, or build your own.</p>
   <div class="chips" id="mthChips"></div><div id="mthEdit"></div><p class="sub" id="mthSum" style="margin:14px 0 0"></p></div>
@@ -629,7 +651,7 @@ body.playing main{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)}
  <div class="card">
   <h2>About</h2>
   <div class="about"><img src="icon.png" alt=""><div><b>Hifdh</b><span class="sub" style="margin:0">Memorise the Quran, one ayah at a time.</span><br><span class="ver" id="verTag"></span></div></div>
-  <p class="sub" style="margin:14px 0 0">Quran text: <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil Project</a> (tanzil.net), via alquran.cloud. Mushaf page layout, word-by-word meanings and fonts: <a href="https://quran.com" target="_blank" rel="noopener noreferrer">Quran.com</a>. Quran data provided by Quran Foundation. Mushaf (QCF) fonts: King Fahd Glorious Quran Printing Complex. Recitations: <a href="https://everyayah.com" target="_blank" rel="noopener noreferrer">EveryAyah</a>, with each reciter named in the player. App fonts: Amiri and Cormorant Garamond (SIL Open Font License).</p>
+  <p class="sub" style="margin:14px 0 0">Quran text: <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil Project</a> (tanzil.net), via alquran.cloud. Mushaf page layout, word-by-word meanings, translations, tafseer and fonts: <a href="https://quran.com" target="_blank" rel="noopener noreferrer">Quran.com</a>. Each translation and tafseer shows its author. Quran data provided by Quran Foundation. Mushaf (QCF) fonts: King Fahd Glorious Quran Printing Complex. Recitations: <a href="https://everyayah.com" target="_blank" rel="noopener noreferrer">EveryAyah</a>, with each reciter named in the player. App fonts: Amiri and Cormorant Garamond (SIL Open Font License).</p>
   <p class="sub" style="margin:10px 0 0">Privacy: no accounts, no ads, no tracking. Your progress, mistakes and recordings stay on your phone. Voice checking uses your phone's own dictation (on iPhone, Apple's), which may process your voice on Apple's servers.</p>
   <button class="soft" style="width:100%;margin-top:14px" onclick="checkUpdate(true)">🔄 Check for updates</button>
  </div>
@@ -664,7 +686,16 @@ body.playing main{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)}
  <div class="row2 mrB"><button class="soft" onclick="misPractise()">Practise this ayah</button><button class="soft" onclick="misDone()">Reviewed ✓</button></div>
  <div class="mrN"><button id="mrPrev" onclick="misStep(-1)">‹ Newer</button><span id="mrC"></span><button id="mrNext" onclick="misStep(1)">Older ›</button></div>
 </div></div>
-<div class="wsheet" id="wsheet" role="dialog" aria-label="Word meaning"><button class="wsX" onclick="closeWs()" aria-label="Close">✕</button><div class="wsAr" id="wsAr"></div><div class="wsM" id="wsM"></div><div class="wsTr" id="wsTr"></div><button class="soft" id="wsPlay" onclick="wsPlay()">🔊 Hear this ayah</button></div>
+<div class="wsheet" id="wsheet" role="dialog" aria-label="Word meaning"><button class="wsX" onclick="closeWs()" aria-label="Close">✕</button><div class="wsAr" id="wsAr"></div><div class="wsM" id="wsM"></div><div class="wsTr" id="wsTr"></div><div class="row2 wsRow"><button class="soft" id="wsPlay" onclick="wsPlay()">🔊 Hear this ayah</button><button class="soft" onclick="wsTaf()">📖 Tafseer</button></div></div>
+<div class="mrev" id="tfs" role="dialog" aria-label="Tafseer" onclick="if(event.target===this)closeTf()"><div class="mrevIn tfIn">
+ <button class="wsX" onclick="closeTf()" aria-label="Close">✕</button>
+ <b class="mrT" id="tfT"></b><span class="mrD" id="tfD"></span>
+ <div class="mrW" id="tfAr"></div>
+ <div class="mrL">Translation</div><select class="tfSel" id="tfTrSel" onchange="pickTf('tr',this.value)" aria-label="Translation"></select><div class="tfTr" id="tfTr"></div>
+ <div class="mrL">Tafseer</div><select class="tfSel" id="tfSel" onchange="pickTf('tf',this.value)" aria-label="Tafseer book"></select><p class="tfNote" id="tfNote"></p><div class="tfBody" id="tfBody"></div>
+ <div class="mrN"><button id="tfNext" onclick="tfStep(1)">‹ Next ayah</button><span id="tfC"></span><button id="tfPrev" onclick="tfStep(-1)">Previous ayah ›</button></div>
+ <p class="tfCr">Translations and tafseer from Quran.com (Quran Foundation). Saved on this phone once opened.</p>
+</div></div>
 <div class="player" id="player"><button onclick="stopPlayer()" aria-label="Stop">■</button><div class="pi"><b id="plT"></b><span id="plS"></span></div><button class="rp" id="plR" onclick="cycleRepeat()">🔁 1×</button><button class="pp" id="plP" onclick="togglePause()" aria-label="Play or pause">❚❚</button></div>
 <div class="gal" id="gal"><button class="gx" onclick="closeGarden()" aria-label="Close">✕</button>
  <img id="galImg" alt=""><div class="gt" id="galT"></div><div class="gs" id="galS"></div>
@@ -676,7 +707,7 @@ body.playing main{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)}
 <script id="app">
 /* ========== SETTINGS: edit these links. Leave one as '' to hide its card. ========== */
 const SETTINGS={
- version:'3.7',
+ version:'3.8',
  communityLink:'https://chat.whatsapp.com/INKnnJ0rrD9AliIeyFUOsa',
  suggestionsLink:'https://chat.whatsapp.com/FeCkj8STUZkHilwuN1XAhy?s=cl&p=i&iam=2',
  appLink:'', /* leave blank to share this site's own address */
@@ -853,7 +884,7 @@ async function renderPage(p,force){
   const data=await Promise.all(pages.map(getPage));if(tok!==renderTok)return;
   if(data.some(Boolean)){const oks=await Promise.all(pages.map((x,i)=>data[i]?loadFont(x):false));if(tok!==renderTok)return;drawPages(pages,data,oks)}
  }
- preloadNear(a)}
+ preloadNear(a);if(lang()==='ur')setTimeout(()=>pages.forEach(x=>urWords(x)),1500)}
 function preloadNear(p){(spreadOn?[p+2,p+3,p-2,p-1]:[p+1,p-1]).forEach(n=>{if(n>=1&&n<=604&&!(pageMem[n]&&fontOK[n]))getPage(n).then(d=>{if(d)loadFont(n)})})}
 function linesHTML(p,w,qcf){
  const lines={};let maxL=0;w.forEach(x=>{(lines[x.l]=lines[x.l]||[]).push(x);if(x.l>maxL)maxL=x.l});
@@ -963,15 +994,89 @@ async function showWord(el){
  const pe=el.closest('.mpage'),k=el.dataset.k,i=+el.dataset.i,p=pe?+pe.dataset.p:shownPage,[s,a]=k.split(':').map(Number),qcf=!!el.closest('.mlines')&&!el.closest('.uni');
  wsCur={k,i,p};paint();
  $('wsAr').innerHTML=qcf?`<span style="font-family:qcf${p}">${esc(el.textContent)}</span>`:esc(el.dataset.t||el.textContent);
- $('wsM').textContent='…';$('wsTr').textContent=`${Q[s-1].name} ${k}`;$('wsPlay').textContent=mode==='listen'?'▶ Play from this ayah':'🔊 Hear this ayah';$('wsheet').classList.add('on');
+ setDir($('wsM'),'en');$('wsM').textContent='…';$('wsTr').textContent=`${Q[s-1].name} ${k}`;$('wsPlay').textContent=mode==='listen'?'▶ Play from this ayah':'🔊 Hear this ayah';$('wsheet').classList.add('on');
  let d=pageMem[p];if(!d||!d.length||!('m' in d[0]))d=await fetchPage(p);
  if(!wsCur||wsCur.k!==k||wsCur.i!==i||wsCur.p!==p)return;
  const ip=pe?[...pe.querySelectorAll(`.mw[data-k="${k}"]`)].indexOf(el):i,w=d&&d.filter(x=>x.k===k&&!x.e)[ip];  /* position within this page (an ayah can run across both pages) */
- if(w&&w.m){$('wsM').textContent=w.m;$('wsTr').innerHTML=(w.tr?`<i>${esc(w.tr)}</i> · `:'')+esc(`${Q[s-1].name} ${k}`);if(!qcf&&w.t)$('wsAr').textContent=w.t}
+ let m=w&&w.m;
+ if(lang()==='ur'){const um=await urWords(p);if(!wsCur||wsCur.k!==k||wsCur.i!==i||wsCur.p!==p)return;const u=um&&um[k]&&um[k][ip];if(u)m=u}
+ setDir($('wsM'),m&&/[\u0600-\u06FF]/.test(m)?'ur':'en');
+ if(m){$('wsM').textContent=m;$('wsTr').innerHTML=(w&&w.tr?`<i>${esc(w.tr)}</i> · `:'')+esc(`${Q[s-1].name} ${k}`);if(!qcf&&w&&w.t)$('wsAr').textContent=w.t}
  else $('wsM').textContent=navigator.onLine===false?'Word meanings need the internet the first time you open a page.':'No meaning found for this word.'}
 function closeWs(){if(!wsCur&&!$('wsheet').classList.contains('on'))return;wsCur=null;$('wsheet').classList.remove('on');paint()}
 function wsPlay(){if(!wsCur)return;const k=wsCur.k,[s,a]=k.split(':').map(Number);closeWs();
  if(mode==='listen'){cur={s,a};resetProg();startPlayer('reciter',k,false)}else startPlayer('reciter',k,true)}
+
+/* ---------- language: word meanings, translation and tafseer ---------- */
+const lang=()=>S.lang==='ur'?'ur':'en';
+if(!S.lang&&/^ur\b/i.test(navigator.language||''))S.lang='ur';
+function langUI(){const b=$('langChips');if(b)b.innerHTML=[['en','English'],['ur','اردو']].map(([c,n])=>`<button class="${lang()===c?'on':''}" lang="${c}" onclick="setLang('${c}')">${n}</button>`).join('')}
+function setLang(l){S.lang=l;if(S.tfx){delete S.tfx.tr;delete S.tfx.tf}save();langUI();if(l==='ur'){loadUrduFont();if(shownPage)urWords(shownPage)}
+ toast(l==='ur'?'معانی، ترجمہ اور تفسیر اب اردو میں':'Meanings, translation and tafseer in English')}
+let urF=false;function loadUrduFont(){if(urF)return;urF=true;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600&display=swap';document.head.appendChild(l)}
+if(S.lang==='ur')loadUrduFont();
+function setDir(el,l){el.dir=l==='en'?'ltr':'rtl';el.lang=l;el.classList.toggle('ur',l==='ur');el.classList.toggle('arb',l==='ar')}
+async function apiJSON(u){const ctl=window.AbortController?new AbortController():null,to=setTimeout(()=>ctl&&ctl.abort(),12000);
+ try{const r=await fetch(u,ctl?{signal:ctl.signal}:{});return r.ok?await r.json():null}catch(e){return null}finally{clearTimeout(to)}}
+/* text from the API is HTML: keep only plain formatting, drop everything else (scripts, links, attributes) */
+function cleanHTML(h){const d=new DOMParser().parseFromString('<div>'+String(h||'')+'</div>','text/html'),blk=/^(P|DIV|H[1-6]|LI|BLOCKQUOTE)$/,inl=/^(B|STRONG|I|EM|SPAN|SUP|SUB|UL|OL)$/;
+ const walk=n=>{let o='';for(const c of n.childNodes){if(c.nodeType===3){o+=esc(c.textContent);continue}if(c.nodeType!==1)continue;const t=c.tagName;
+  if(t==='SCRIPT'||t==='STYLE'||t==='TEMPLATE'||t==='IFRAME'||t==='OBJECT'||t==='SVG'||t==='MATH')continue;
+  if(t==='BR'){o+='<br>';continue}const in_=walk(c);
+  if(blk.test(t)){const g=/^H/.test(t)?'h4':t==='BLOCKQUOTE'?'p':t.toLowerCase();o+=`<${g} dir="auto">${in_}</${g}>`}else if(inl.test(t)){const g=t.toLowerCase();o+=`<${g}>${in_}</${g}>`}else o+=in_}return o};
+ return walk(d.body.firstChild||d.body)}
+const cleanText=h=>{const d=new DOMParser().parseFromString('<div>'+String(h||'')+'</div>','text/html');d.querySelectorAll('sup').forEach(x=>x.remove());return(d.body.textContent||'').replace(/\s+/g,' ').trim()};
+/* Urdu word-by-word meanings, a page at a time */
+const uwP={};
+function urWords(p){const key='wm:ur:'+p;if(uwP[key])return uwP[key];
+ return uwP[key]=(async()=>{try{const c=await getKV(key);if(c)return c}catch(e){}
+  const j=await apiJSON(`https://api.quran.com/api/v4/verses/by_page/${p}?words=true&word_fields=text_uthmani&per_page=all&language=ur`);
+  if(!j||!j.verses){delete uwP[key];return null}
+  const o={};for(const v of j.verses)o[v.verse_key]=(v.words||[]).filter(x=>x.char_type_name!=='end').map(x=>(x.translation&&x.translation.text)||'');
+  putKV(key,o).catch(()=>{});return o})()}
+/* translations and tafseer books (Quran.com resource ids) */
+const TRS=[{id:20,l:'en',n:'Saheeh International'},{id:84,l:'en',n:'Mufti Taqi Usmani'},{id:85,l:'en',n:'M.A.S. Abdel Haleem'},
+ {id:234,l:'ur',n:'فتح محمد جالندھری'},{id:54,l:'ur',n:'مولانا محمد جوناگڑھی'},{id:151,l:'ur',n:'شیخ الہند محمود الحسن'}];
+const TFS=[{id:169,l:'en',n:'Ibn Kathir (abridged)'},{id:168,l:'en',n:"Ma'arif al-Qur'an (Mufti Muhammad Shafi)"},
+ {id:160,l:'ur',n:'تفسیر ابن کثیر'},{id:159,l:'ur',n:'بیان القرآن (ڈاکٹر اسرار احمد)'},
+ {id:16,l:'ar',n:'التفسير الميسر'},{id:91,l:'ar',n:'تفسير السعدي'},{id:14,l:'ar',n:'تفسير ابن كثير'}];
+const LNAME={en:'English',ur:'اردو',ar:'العربية'};
+const trId=()=>{const x=S.tfx&&S.tfx.tr;return TRS.some(t=>t.id===x)?x:lang()==='ur'?234:20};
+const tfId=()=>{const x=S.tfx&&S.tfx.tf;return TFS.some(t=>t.id===x)?x:lang()==='ur'?160:169};
+const trP={},tfP={};
+async function getTr(id,k){const[s,a]=k.split(':').map(Number),key=`tr:${id}:${pageOf(s,a)}`;let m=null;try{m=await getKV(key)}catch(e){}
+ if(!m){if(!trP[key])trP[key]=(async()=>{const j=await apiJSON(`https://api.quran.com/api/v4/quran/translations/${id}?page_number=${pageOf(s,a)}&fields=verse_key`);
+   if(!j||!j.translations)return null;const o={};for(const t of j.translations)if(t.verse_key)o[t.verse_key]=cleanText(t.text);if(Object.keys(o).length)putKV(key,o).catch(()=>{});return o})().finally(()=>{delete trP[key]});
+  m=await trP[key]}
+ if(m&&m[k]!==undefined)return m[k];
+ const j=await apiJSON(`https://api.quran.com/api/v4/quran/translations/${id}?verse_key=${k}`);  /* a page boundary that differs: ask for the ayah itself */
+ return j&&j.translations&&j.translations[0]?cleanText(j.translations[0].text):m?'':null}
+/* tafseer often explains several ayahs together: saved once, the other ayahs point to it */
+async function getTf(id,k){const key=`tf:${id}:${k}`;let c=null;try{c=await getKV(key);if(c&&c.g)c=await getKV(`tf:${id}:${c.g}`)}catch(e){c=null}
+ if(c&&typeof c.t==='string')return c;
+ if(!tfP[key])tfP[key]=(async()=>{const j=await apiJSON(`https://api.quran.com/api/v4/tafsirs/${id}/by_ayah/${k}`),t=j&&j.tafsir;if(!t)return null;
+   const vs=Object.keys(t.verses||{}),g=vs[0]||k,o={t:cleanHTML(t.text||''),v:vs.length?vs:[k]};
+   putKV(`tf:${id}:${g}`,o).catch(()=>{});vs.concat(k).forEach(x=>{if(x!==g)putKV(`tf:${id}:${x}`,{g}).catch(()=>{})});return o})().finally(()=>{delete tfP[key]});
+ return tfP[key]}
+/* the tafseer sheet */
+let tfK='',tfTok=0;
+function openTf(k){if(!Q.length)return;closeWs();tfK=k||curK();$('tfs').classList.add('on');document.body.classList.add('mrOn');drawTf()}
+function closeTf(){$('tfs').classList.remove('on');if(!$('mrev').classList.contains('on'))document.body.classList.remove('mrOn')}
+function wsTaf(){if(wsCur)openTf(wsCur.k)}
+function tfStep(d){const i=ord(tfK)-1+d;if(i<0||i>=ALL.length)return;tfK=ALL[i].k;drawTf();$('tfs').querySelector('.mrevIn').scrollTop=0}
+function pickTf(f,v){S.tfx=Object.assign({},S.tfx,{[f]:+v});save();drawTf()}
+const tfOpts=(list,sel)=>['en','ur','ar'].map(l=>{const xs=list.filter(x=>x.l===l);return xs.length?`<optgroup label="${LNAME[l]}">${xs.map(x=>`<option value="${x.id}"${x.id===sel?' selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`:''}).join('');
+async function drawTf(){const k=tfK,[s,a]=k.split(':').map(Number),tok=++tfTok,tr=trId(),tf=tfId(),TR=TRS.find(x=>x.id===tr),TF=TFS.find(x=>x.id===tf),n=Q[s-1].a.length;
+ $('tfT').textContent=`${Q[s-1].name} ${k}`;$('tfD').innerHTML=`Ayah ${a} of ${n} · <bdi lang="ar">${esc(Q[s-1].ar)}</bdi>`;$('tfAr').textContent=Q[s-1].a[a-1].t;
+ $('tfTrSel').innerHTML=tfOpts(TRS,tr);$('tfSel').innerHTML=tfOpts(TFS,tf);setDir($('tfTr'),TR.l);setDir($('tfBody'),TF.l);if(TR.l==='ur'||TF.l==='ur')loadUrduFont();
+ $('tfTr').textContent='…';$('tfNote').textContent='';$('tfBody').innerHTML='<p class="tfWait" dir="ltr">Loading…</p>';
+ $('tfNext').disabled=ord(k)>=ALL.length;$('tfPrev').disabled=ord(k)<=1;$('tfC').textContent=`${a} / ${n}`;
+ const [t,f]=await Promise.all([getTr(tr,k),getTf(tf,k)]);if(tok!==tfTok)return;
+ const off=navigator.onLine===false?'This needs the internet the first time you open it.':'Could not load it. Check your connection and try again.';
+ $('tfTr').textContent=t===null?off:t||'—';
+ if(!f){$('tfBody').innerHTML=`<p class="tfWait" dir="ltr">${off}</p>`;return}
+ $('tfNote').textContent=f.v.length>1?`Explains ayahs ${f.v[0].split(':')[1]}–${f.v[f.v.length-1].split(':')[1]} together.`:'';
+ $('tfBody').innerHTML=f.t.trim()?f.t:'<p class="tfWait" dir="ltr">This book has nothing for this ayah. Try another one above.</p>'}
 
 /* ---------- full-screen mushaf ---------- */
 let immOn=false,immT=null,immFs=false;
@@ -992,7 +1097,7 @@ function immBar(){if(!immOn)return;const p=shownPage,f=PG[p]&&ALL[PG[p][0]];
  $('imTheme').textContent=document.documentElement.dataset.tone==='light'?'🌙':'☀️';if(wantMic)immUI(true)}
 function immPlay(){if(player.on){togglePause();return}const p=shownPage,k=onScreen(pageOf(cur.s,cur.a))?curK():ALL[PG[p][0]].k;startPlayer('reciter',k,false)}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&immOn&&immFs)closeImm()});
-document.addEventListener('keydown',e=>{if(!immOn)return;if(e.key==='Escape')closeImm();else if(e.key==='ArrowLeft')turnPage(1);else if(e.key==='ArrowRight')turnPage(-1)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('tfs').classList.contains('on')){closeTf();return}if(!immOn)return;if(e.key==='Escape')closeImm();else if(e.key==='ArrowLeft')turnPage(1);else if(e.key==='ArrowRight')turnPage(-1)});
 /* go to a surah / ayah (from the full-screen title) */
 function openGo(){if(!Q.length)return;closeWs();const g=$('goSur');if(!g.options.length)g.innerHTML=Q.map(x=>`<option value="${x.n}">${x.n}. ${x.name}</option>`).join('');
  g.value=cur.s;goFill();$('goAya').value=cur.a;$('goSheet').classList.add('on');if(immOn){clearTimeout(immT);$('imm').classList.remove('bare')}}
@@ -1422,7 +1527,7 @@ function markKeys(keys,on){const t=today();let c=0;const win=Math.max(14,Math.ce
  toast(on?`Marked ${fmt(c)} ayah${c===1?'':'s'} as known ✦`:`Unmarked ${fmt(c)} ayah${c===1?'':'s'}`)}
 function toggleKeys(keys,label){if(keys.every(k=>S.lv[k]===3)){if(confirm(`Unmark ${label}?`))markKeys(keys,false)}else markKeys(keys,true)}
 function markGrids(){if(!Q.length)return;const st=stats();
- methodUI();
+ methodUI();langUI();
  $('goalChips').innerHTML=[3,5,10,20].map(n=>`<button class="${S.goal===n?'on':''}" onclick="S.goal=${n};save();markGrids();refreshToday()">${n} a day</button>`).join('');
  $('jgrid').innerHTML=Array.from({length:30},(_,i)=>{const j=i+1,pc=Math.round(st.jd[j]/JT[j]*100);return`<button class="${pc===100?'full':''}" style="background:linear-gradient(to top,rgba(232,198,110,.9) ${pc}%,rgba(255,255,255,.05) ${pc}%)" onclick="toggleKeys(juzKeys(${j}),'Juz ${j}')">${j}</button>`}).join('');
  const f=$('sfilter').value.trim().toLowerCase();
@@ -1447,7 +1552,7 @@ async function importData(f){if(!f)return;
  catch(e){toast('That file is not a Hifdh backup')}
  $('impFile').value=''}
 async function resetAll(){if(!confirm('Reset ALL progress and recordings on this phone?'))return;if(!confirm('Are you sure? This cannot be undone.'))return;
- const g=S.goal,sup=S.sup,mt=S.mth,sp=S.spread;localStorage.removeItem(KEY);S=loadS();S.goal=g;if(sup)S.sup=sup;if(mt)S.mth=mt;if(sp===false)S.spread=false;save();  /* starting over keeps a supporter code and your method */try{await clearRecs()}catch(e){}refreshAll();toast('Progress reset. A fresh start, bismillah ✦')}
+ const g=S.goal,sup=S.sup,mt=S.mth,sp=S.spread,lg=S.lang;localStorage.removeItem(KEY);S=loadS();S.goal=g;if(sup)S.sup=sup;if(mt)S.mth=mt;if(sp===false)S.spread=false;if(lg)S.lang=lg;save();  /* starting over keeps a supporter code, your method and language */try{await clearRecs()}catch(e){}refreshAll();toast('Progress reset. A fresh start, bismillah ✦')}
 
 /* ---------- feedback & updates ---------- */
 function setupFeedback(){
