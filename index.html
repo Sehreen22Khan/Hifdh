@@ -1046,6 +1046,7 @@ const UR_R=[
  [/^(.+) (\d+:\d+)$/,(m,n,k)=>snUr(n)?`${snUr(n)} ${k}`:m],
  [/^(\d+)\. (.+)$/,(m,i,n)=>snUr(n)?`${i}. ${snUr(n)}`:m],
  [/^(.+) (\d+)%$/,(m,n,c)=>snUr(n)?`${snUr(n)} ${c}%`:m],
+ [/^([A-Z][A-Za-z'’-]+(?:[ -][A-Za-z'’-]+)*)$/,(m,n)=>snUr(n)||m],  /* a surah name on its own */
  [/^Next: (.+), ayah (\d+)$/,(m,n,a)=>`اگلی: ${snUr(n)||n}، آیت ${a}`],
  [/^Ayah (\d+) of (\d+) ·$/,'آیت $1 از $2 ·'],
  [/^Explains ayahs (\d+)–(\d+) together\.$/,'آیات $1 تا $2 کی اکٹھی تفسیر۔'],
