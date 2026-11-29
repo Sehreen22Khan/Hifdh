@@ -393,7 +393,19 @@ body.mrOn .player{z-index:47;bottom:calc(env(safe-area-inset-bottom) + 10px)}
 .tfNote{font-size:12.5px;color:var(--mut);margin:8px 0 0}
 .tfWait{color:var(--mut);font-style:italic}
 .tfCr{font-size:11.5px;color:var(--mut);margin:12px 0 2px}
-.ur{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting",serif;line-height:2.25}
+.ur{font-family:"UrNastaliq","Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting",serif;line-height:2.25}
+/* ---- the app in Urdu: right to left, Nastaliq for Urdu letters (Latin letters and numbers keep their fonts) ---- */
+html[lang=ur] body{font-family:"UrNastaliq",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.85}
+html[lang=ur] *{letter-spacing:normal!important}
+html[lang=ur] .sub,html[lang=ur] .lvl{line-height:2}
+html[lang=ur] .dua span,html[lang=ur] .hen,html[lang=ur] .duacard .en,html[lang=ur] .tfWait{font-style:normal}
+html[lang=ur] .mrS.none{font:400 15px/2 "UrNastaliq",-apple-system,sans-serif;direction:rtl;text-align:right}
+html[lang=ur] .supTag,html[lang=ur] .mload{font-family:"UrNastaliq",-apple-system,sans-serif}
+html[dir=rtl] .spread,html[dir=rtl] .pnav,html[dir=rtl] .mrN{direction:ltr}  /* the mushaf turns the same way in any language */
+html[dir=rtl] select{background-position:12px 52%,18px 52%;padding-left:34px;padding-right:12px}
+html[dir=rtl] .wsX{right:auto;left:8px}
+html[dir=rtl] .mrT{padding-right:0;padding-left:36px}
+html[dir=rtl] .mrow,html[dir=rtl] .goto{text-align:right}
 .tfBody.ur,.tfTr.ur{font-size:17px}
 .arb{font-family:"Amiri","UthmanicHafs",serif;line-height:1.95;font-size:1.12em}
 .wsRow{gap:8px}
@@ -571,7 +583,7 @@ body.playing main{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)}
  <h1 class="title">My Hifdh</h1>
  <p class="sub">Already know some of the Quran? Mark it here so your journey starts in the right place. Tap again to unmark.</p>
 
- <div class="card" id="langCard"><h2>Language · زبان</h2><p class="sub">For word meanings, the translation and tafseer.</p><div class="chips" id="langChips"></div></div>
+ <div class="card" id="langCard"><h2>Language · زبان</h2><p class="sub">For the app, word meanings, the translation and tafseer.</p><div class="chips" id="langChips"></div></div>
 
  <div class="card"><h2>Daily goal</h2><p class="sub">How many new ayahs would you like to memorise each day?</p><div class="chips" id="goalChips"></div></div>
  <div class="card" id="methodCard"><h2>Memorisation method</h2><p class="sub">How Learn takes you through each new ayah. Pick one, or build your own.</p>
@@ -707,7 +719,7 @@ body.playing main{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)}
 <script id="app">
 /* ========== SETTINGS: edit these links. Leave one as '' to hide its card. ========== */
 const SETTINGS={
- version:'3.8',
+ version:'3.9',
  communityLink:'https://chat.whatsapp.com/INKnnJ0rrD9AliIeyFUOsa',
  suggestionsLink:'https://chat.whatsapp.com/FeCkj8STUZkHilwuN1XAhy?s=cl&p=i&iam=2',
  appLink:'', /* leave blank to share this site's own address */
@@ -1011,10 +1023,86 @@ function wsPlay(){if(!wsCur)return;const k=wsCur.k,[s,a]=k.split(':').map(Number
 const lang=()=>S.lang==='ur'?'ur':'en';
 if(!S.lang&&/^ur\b/i.test(navigator.language||''))S.lang='ur';
 function langUI(){const b=$('langChips');if(b)b.innerHTML=[['en','English'],['ur','اردو']].map(([c,n])=>`<button class="${lang()===c?'on':''}" lang="${c}" onclick="setLang('${c}')">${n}</button>`).join('')}
-function setLang(l){S.lang=l;if(S.tfx){delete S.tfx.tr;delete S.tfx.tf}save();langUI();if(l==='ur'){loadUrduFont();if(shownPage)urWords(shownPage)}
- toast(l==='ur'?'معانی، ترجمہ اور تفسیر اب اردو میں':'Meanings, translation and tafseer in English')}
-let urF=false;function loadUrduFont(){if(urF)return;urF=true;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600&display=swap';document.head.appendChild(l)}
+function setLang(l){if(l===lang())return;S.lang=l;if(S.tfx){delete S.tfx.tr;delete S.tfx.tf}save();langUI();toast(l==='ur'?'اردو ✓':'English ✓');setTimeout(()=>location.reload(),350)}  /* the whole app changes language: start it again */
+/* Noto Nastaliq Urdu for Urdu letters only: the phone's own copy if it has one, else Google's (Arabic-script part only) */
+let urF=false;function loadUrduFont(){if(urF)return;urF=true;
+ const src='local("Noto Nastaliq Urdu"),local("NotoNastaliqUrdu"),local("NotoNastaliqUrdu-Regular"),url(https://fonts.gstatic.com/s/notonastaliqurdu/v23/LhW4MUPbN-oZdNFcBy1-DJYsEoTq5pu3SvoMGdX1OW12.woff2) format("woff2")',
+  ur='U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF',st=document.createElement('style');
+ st.textContent=`@font-face{font-family:"UrNastaliq";src:${src};unicode-range:${ur};font-display:swap}`+(UI_UR?`@font-face{font-family:"Cormorant Garamond";src:${src};unicode-range:${ur};font-weight:100 900;font-display:swap}`:'');
+ document.head.appendChild(st)}
+/* ---------- the app in Urdu ----------
+   The English text stays the source. With Urdu chosen, text is looked up as the page shows it: whole phrases in UR_T,
+   text with numbers or surah names through the patterns in UR_R. The mushaf page, tafseer and translations are left alone. */
+const UI_UR=S.lang==='ur';
+const UR_T={"Day or night mode":"دن یا رات کا انداز","Surah":"سورت","Ayah":"آیت","Open the mushaf full screen":"مصحف پوری اسکرین پر کھولیں","Tafseer of this ayah":"اس آیت کی تفسیر","Reciter":"قاری","Repeat":"دہرائیں","Search for a surah":"سورت تلاش کریں","Supporter code":"معاون کوڈ","Close full screen":"پوری اسکرین بند کریں","Go to a surah or ayah":"کسی سورت یا آیت پر جائیں","Hide words":"الفاظ چھپائیں","Show words":"الفاظ دکھائیں","Day or night":"دن یا رات","Recite":"سنائیں","Listen":"سنیں","Go to":"یہاں جائیں","Close":"بند کریں","Review a mistake":"غلطی کا جائزہ","Word meaning":"لفظ کا معنی","Tafseer":"تفسیر","Translation":"ترجمہ","Tafseer book":"تفسیر کی کتاب","Stop":"روکیں","Play or pause":"چلائیں یا روکیں","Previous":"پچھلی","Next":"اگلی","Not now":"ابھی نہیں","Count one by hand":"ایک بار ہاتھ سے گنیں","Fewer":"کم","More":"زیادہ","Times":"بار","Rounds":"چکر","As-salamu alaykum":"السلام علیکم","“My Lord, increase me in knowledge” · Ta-Ha 114":"”اے میرے رب! میرے علم میں اضافہ فرما“ · طٰہٰ 114","ayahs to revise":"آیات کی دہرائی","new ayahs today":"آج کی نئی آیات","Start":"شروع کریں","Start revision":"دہرائی شروع کریں","Learn":"سبق","Revise":"دہرائی","Loading the Quran…":"قرآن لوڈ ہو رہا ہے…","Downloading the Quran… (first time only)":"قرآن ڈاؤن لوڈ ہو رہا ہے… (صرف پہلی بار)","Could not load the Quran":"قرآن لوڈ نہیں ہو سکا","Please connect to the internet the first time, then":"پہلی بار انٹرنیٹ سے جڑیں، پھر","tap here to try again":"دوبارہ کوشش کے لیے یہاں چھوئیں","‹ Next page":"‹ اگلا صفحہ","Back ›":"پیچھے ›","‹ Skip":"‹ چھوڑیں","📖 Tafseer":"📖 تفسیر","Hide":"چھپائیں","Show":"دکھائیں","Hear it":"سنیں","Listening":"سماعت جاری","Record":"ریکارڈ","My voice":"میری آواز","Needs work":"مزید محنت","I know it ✓":"مجھے یاد ہے ✓","Forgot":"یاد نہیں رہا","Remembered ✓":"یاد تھا ✓","▶ Play from this ayah":"▶ اس آیت سے چلائیں","🎧 Play my recordings from this ayah":"🎧 اس آیت سے میری ریکارڈنگز چلائیں","Tap any ayah on the page to choose where to start.":"جہاں سے شروع کرنا ہے، صفحے پر اس آیت کو چھوئیں۔","Tap any ayah on the page to select it.":"صفحے پر کسی آیت کو چھو کر منتخب کریں۔","New ayah · recite it correctly 3 times":"نئی آیت · 3 بار درست پڑھیں","Memorised ✦":"حفظ ✦","Recite from memory, or start any other ayah and it will jump there. Tap a hidden word to peek.":"زبانی پڑھیں، یا کوئی اور آیت شروع کریں تو ایپ وہیں پہنچ جائے گی۔ چھپے لفظ کو چھو کر جھلک دیکھ سکتے ہیں۔","You have a recording of this ayah 🎧":"اس آیت کی آپ کی ریکارڈنگ موجود ہے 🎧","Memorised ayahs come back here when it is time to review them.":"حفظ کی ہوئی آیات دہرائی کا وقت آنے پر یہاں آتی ہیں۔","🎙 Recite any ayah from memory":"🎙 کوئی بھی آیت زبانی سنائیں","Listening… start any ayah":"سماعت جاری… کوئی بھی آیت شروع کریں","Listening… start reciting":"سماعت جاری… پڑھنا شروع کریں","Listening again… carry on reciting":"دوبارہ سماعت جاری… پڑھتے رہیں","Listening…":"سماعت جاری…","All caught up ✦":"سب مکمل ✦","All reviewed ✦":"سب کی دہرائی ہو گئی ✦","Revision complete ✦":"دہرائی مکمل ✦","Revision done ✦ Time for new ayahs":"دہرائی ہو گئی ✦ اب نئی آیات کا وقت","Now on to new ayahs…":"اب نئی آیات کی طرف…","Today's goal is done, masha'Allah! Keep going if you like ✦":"آج کا ہدف پورا ہو گیا، ماشاءاللہ! چاہیں تو جاری رکھیں ✦","Keep at it, you will get there 💛":"لگے رہیں، ان شاء اللہ یاد ہو جائے گی 💛","No worries, it will come back tomorrow":"کوئی بات نہیں، یہ کل پھر آئے گی","Masha'Allah ✦":"ماشاءاللہ ✦","Masha'Allah! ✦":"ماشاءاللہ! ✦","Another ayah in your heart 🌙":"ایک اور آیت آپ کے دل میں 🌙","Beautiful, keep going ✨":"بہت خوب، جاری رکھیں ✨","Allahumma barik 💛":"اللّٰہمّ بارک 💛","Allahumma barik":"اللّٰہمّ بارک","Your garden is growing 🌱":"آپ کا باغ بڑھ رہا ہے 🌱","Still strong, masha'Allah ✦":"اب بھی پختہ، ماشاءاللہ ✦","Well kept 🌙":"خوب یاد رکھا 🌙","Barak Allahu feek ✨":"بارک اللہ فیک ✨","Solid! 💛":"پختہ! 💛","Daily goal reached 🌟":"روزانہ کا ہدف پورا 🌟","Nothing was heard.":"کچھ سنائی نہیں دیا۔","Mistakes to review":"غلطیوں کا جائزہ","🎙 Keep my voice with each mistake":"🎙 ہر غلطی کے ساتھ میری آواز محفوظ رکھیں","(beta)":"(تجرباتی)","When you recite and miss words, the ayah is saved here so you can compare what you said with what is written, and listen again.":"پڑھتے ہوئے جب الفاظ چھوٹ جائیں تو آیت یہاں محفوظ ہو جاتی ہے، تاکہ آپ اپنا پڑھا ہوا لکھے ہوئے سے ملا سکیں اور دوبارہ سن سکیں۔","Written":"لکھا ہوا","You said":"آپ نے پڑھا","🔊 Reciter":"🔊 قاری","🎧 My voice":"🎧 میری آواز","🎧 My recording":"🎧 میری ریکارڈنگ","Practise this ayah":"اس آیت کی مشق کریں","Reviewed ✓":"دیکھ لیا ✓","‹ Newer":"‹ نئی","Older ›":"پرانی ›","No recording was kept for this one.":"اس کی ریکارڈنگ محفوظ نہیں ہوئی۔","Turn on \"Keep my voice with each mistake\", or use Record in Learn.":"”ہر غلطی کے ساتھ میری آواز محفوظ رکھیں“ آن کریں، یا ”سبق“ میں ”ریکارڈ“ استعمال کریں۔","You marked this ayah to practise again.":"آپ نے اس آیت کو دوبارہ مشق کے لیے نشان زد کیا۔","This phone cannot keep your voice while checking it, so that option is off.":"یہ فون جانچ کے دوران آواز محفوظ نہیں رکھ سکتا، اس لیے یہ آپشن بند ہے۔","Nothing heard":"کچھ سنائی نہیں دیا","Your Journey":"آپ کا سفر","of the Quran":"قرآن مجید کا","ayahs memorised":"آیات حفظ","ayahs to go":"آیات باقی","Your Hifdh Garden":"آپ کے حفظ کا باغ","🌿 View my gardens":"🌿 میرے باغ دیکھیں","“Recite and rise, and recite beautifully as you used to in the world, for your rank will be at the last ayah you recite.”":"”پڑھتا جا اور چڑھتا جا، اور ٹھہر ٹھہر کر پڑھ جیسے تو دنیا میں پڑھا کرتا تھا، تیرا مقام وہاں ہے جہاں تو آخری آیت پڑھے گا۔“","ABU DAWUD & TIRMIDHI":"ابو داؤد و ترمذی","A reminder to keep reciting. Only Allah knows our true rank.":"پڑھتے رہنے کی یاد دہانی۔ ہمارا اصل مقام صرف اللہ جانتا ہے۔","🔥 day streak":"🔥 دن مسلسل","recitations today":"آج کی تلاوتیں","juz complete of 30":"پارے مکمل (30 میں سے)","surahs complete of 114":"سورتیں مکمل (114 میں سے)","Progress insights":"پیش رفت کی تفصیل","✦ Supporter":"✦ معاون","Practice days":"مشق کے دن","Less":"کم","Milestones":"سنگِ میل","Surahs":"سورتیں","Gold shows how much of each surah you know. Tap one to practise it.":"سنہرا رنگ بتاتا ہے کہ ہر سورت کا کتنا حصہ آپ کو یاد ہے۔ مشق کے لیے کسی سورت کو چھوئیں۔","The top of the staircase ✦":"سیڑھی کی چوٹی ✦","👑 The top of the staircase":"👑 سیڑھی کی چوٹی","Recite and rise ✦":"پڑھتا جا اور چڑھتا جا ✦","You have memorised the whole Quran. Allahumma barik!":"آپ نے پورا قرآن حفظ کر لیا۔ اللّٰہمّ بارک!","You have memorised the whole Quran. Allahumma barik.":"آپ نے پورا قرآن حفظ کر لیا۔ اللّٰہمّ بارک۔","Your garden grew 🌱":"آپ کا باغ بڑھ گیا 🌱","Your first garden":"آپ کا پہلا باغ","In full bloom, masha'Allah":"بہار ہی بہار، ماشاءاللہ","A seed is planted":"بیج بو دیا گیا","First shoots":"پہلی کونپلیں","Young trees":"ننھے درخت","A flowing stream":"بہتی ندی","Full bloom":"بہار ہی بہار","No weak ayahs yet. Keep reciting ✦":"ابھی کوئی کمزور آیت نہیں۔ پڑھتے رہیں ✦","Finish a surah to create your first milestone card.":"پہلا سنگِ میل کارڈ بنانے کے لیے کوئی سورت مکمل کریں۔","Milestone cards":"سنگِ میل کارڈ","Your week":"آپ کا ہفتہ","Your last 7 days, compared with the week before":"آپ کے پچھلے 7 دن، اس سے پہلے والے ہفتے کے مقابلے میں","new ayahs":"نئی آیات","mistakes saved":"محفوظ غلطیاں","days practised":"مشق کے دن","words heard":"سنے گئے الفاظ","Weakest ayahs":"کمزور ترین آیات","Due in the next 7 days":"اگلے 7 دنوں میں دہرائی","See your week at a glance, your weakest ayahs, what is due in the next 7 days, and share milestone cards.":"ایک نظر میں اپنا ہفتہ، کمزور ترین آیات، اگلے 7 دنوں کی دہرائی دیکھیں، اور سنگِ میل کارڈ شیئر کریں۔","Could not create the card":"کارڈ نہیں بن سکا","Name to show on the card":"کارڈ پر دکھانے کے لیے نام","marked to practise":"مشق کے لیے نشان زد","First seed":"پہلا بیج","Memorise your first ayah":"اپنی پہلی آیت حفظ کریں","7-day streak":"7 دن مسلسل","Practise 7 days in a row":"لگاتار 7 دن مشق کریں","One juz":"ایک پارہ","Complete a whole juz":"ایک پورا پارہ مکمل کریں","Five juz":"پانچ پارے","Complete 5 juz":"5 پارے مکمل کریں","Twenty juz":"بیس پارے","Complete 20 juz":"20 پارے مکمل کریں","Halfway":"آدھا سفر","Memorise half of the Quran":"آدھا قرآن حفظ کریں","Memorise a quarter of the Quran":"قرآن کا چوتھائی حصہ حفظ کریں","Hafiz":"حافظ","The whole Quran":"پورا قرآن","Memorise the whole Quran":"پورا قرآن حفظ کریں","Milestone":"سنگِ میل","My Hifdh":"میرا حفظ","Already know some of the Quran? Mark it here so your journey starts in the right place. Tap again to unmark.":"کیا قرآن کا کچھ حصہ پہلے سے یاد ہے؟ اسے یہاں نشان زد کریں تاکہ آپ کا سفر صحیح جگہ سے شروع ہو۔ نشان ہٹانے کے لیے دوبارہ چھوئیں۔","Language · زبان":"زبان · Language","Daily goal":"روزانہ کا ہدف","How many new ayahs would you like to memorise each day?":"روزانہ کتنی نئی آیات حفظ کرنی ہیں؟","Memorisation method":"حفظ کا طریقہ","How Learn takes you through each new ayah. Pick one, or build your own.":"سبق میں ہر نئی آیت کس طرح یاد ہو گی۔ کوئی ایک چنیں، یا اپنا طریقہ بنائیں۔","Simple":"سادہ","Read & recall":"پڑھیں اور یاد کریں","Listen first":"پہلے سنیں","20 / 20":"20 / 20","✎ My own":"✎ میرا اپنا","＋ Add a step":"＋ مرحلہ شامل کریں","Repeat all of this":"یہ سب دہرائیں","time":"بار","times":"بار","🎧 Listen":"🎧 سنیں","📖 Read":"📖 دیکھ کر","🧠 Memory":"🧠 زبانی","Method":"طریقہ","Each new ayah: recite it correctly 3 times, looking or from memory. Tap Recite and Hifdh counts for you.":"ہر نئی آیت: 3 بار درست پڑھیں، دیکھ کر یا زبانی۔ ”سنائیں“ کو چھوئیں، گنتی ایپ خود کرے گی۔","Look & sound":"انداز اور آواز","Page colour":"صفحے کا رنگ","Garden mood":"باغ کا منظر","📖 Two pages side by side in landscape (iPad)":"📖 لینڈ اسکیپ میں دو صفحے ساتھ ساتھ (آئی پیڈ)","☀️ Keep the screen on while Hifdh is open":"☀️ ایپ کھلی ہو تو اسکرین روشن رکھیں","This browser cannot keep the screen on. You can set Auto-Lock to Never in Settings › Display & Brightness while you memorise.":"یہ براؤزر اسکرین روشن نہیں رکھ سکتا۔ حفظ کے دوران Settings › Display & Brightness میں Auto-Lock کو Never کر دیں۔","When listening, repeat each ayah":"سنتے وقت ہر آیت دہرائیں","Once":"ایک بار","Default":"عام","☀️ Day":"☀️ دن","🌙 Night":"🌙 رات","📜 Sepia":"📜 پرانا کاغذ","🌿 Green":"🌿 سبز","🌸 Rose":"🌸 گلابی","🌌 Midnight":"🌌 آدھی رات","🌅 Dawn":"🌅 صبح","🌇 Sunset":"🌇 شام","Extra page colours are a thank-you for supporters ✦":"صفحے کے اضافی رنگ معاونین کے لیے شکریہ ہیں ✦","Garden moods are a thank-you for supporters ✦":"باغ کے مناظر معاونین کے لیے شکریہ ہیں ✦","By juz":"پارے کے لحاظ سے","By surah":"سورت کے لحاظ سے","By ayahs":"آیات کے لحاظ سے","From":"از","to":"تا","Unmark":"نشان ہٹائیں","Mark as known":"یاد ہے، نشان لگائیں","Backup":"بیک اپ","Getting a new phone? Export a backup and save it to iCloud Drive or Files. Then import it on the new phone. It includes your recordings.":"نیا فون؟ بیک اپ ایکسپورٹ کر کے iCloud Drive یا Files میں محفوظ کریں، پھر نئے فون پر امپورٹ کریں۔ اس میں آپ کی ریکارڈنگز بھی شامل ہیں۔","Import backup":"بیک اپ امپورٹ کریں","Export backup":"بیک اپ ایکسپورٹ کریں","Preparing backup…":"بیک اپ تیار ہو رہا ہے…","Backup restored ✦":"بیک اپ بحال ہو گیا ✦","That file is not a Hifdh backup":"یہ فائل حفظ ایپ کا بیک اپ نہیں","Replace the progress on this phone with this backup?":"اس فون کی پیش رفت کی جگہ یہ بیک اپ رکھیں؟","Start over":"نئے سرے سے شروع کریں","Clears all progress and recordings on this phone.":"اس فون سے تمام پیش رفت اور ریکارڈنگز مٹ جائیں گی۔","Reset all progress":"تمام پیش رفت مٹائیں","Reset ALL progress and recordings on this phone?":"اس فون کی تمام پیش رفت اور ریکارڈنگز مٹا دیں؟","Are you sure? This cannot be undone.":"کیا آپ کو یقین ہے؟ یہ واپس نہیں ہو سکے گا۔","Progress reset. A fresh start, bismillah ✦":"پیش رفت مٹا دی گئی۔ نیا آغاز، بسم اللہ ✦","💬 Feedback & updates":"💬 رائے اور اپ ڈیٹس","Help make this app better, and stay up to date with new features.":"اس ایپ کو بہتر بنانے میں مدد کریں، اور نئی سہولیات سے باخبر رہیں۔","Support Hifdh":"حفظ ایپ کی مدد کریں","Hifdh is made for the sake of Allah. Reading, listening, learning, revising and checking your recitation are free for everyone, always.":"یہ ایپ اللہ کی رضا کے لیے بنائی گئی ہے۔ پڑھنا، سننا، حفظ کرنا، دہرانا اور تلاوت کی جانچ سب کے لیے ہمیشہ مفت ہیں۔","If it benefits you, you can help keep it going as a monthly or yearly supporter. As a thank-you, supporters get a few extras:":"اگر یہ آپ کے لیے مفید ہے تو ماہانہ یا سالانہ معاون بن کر اسے جاری رکھنے میں مدد کر سکتے ہیں۔ شکریے کے طور پر معاونین کو کچھ اضافی سہولیات ملتی ہیں:","📊 Progress insights: your week, weakest ayahs, what is due, milestone cards":"📊 پیش رفت کی تفصیل: آپ کا ہفتہ، کمزور آیات، آنے والی دہرائی، سنگِ میل کارڈ","🗂️ Your full mistake history (free keeps your latest 20)":"🗂️ غلطیوں کی مکمل تاریخ (مفت میں آخری 20 محفوظ رہتی ہیں)","🎨 Extra looks: more page colours, garden moods and a supporter badge":"🎨 اضافی انداز: صفحے کے مزید رنگ، باغ کے مناظر اور معاون کا بیج","Become a supporter":"معاون بنیں","Supporter memberships open soon, in shaa Allah.":"معاون رکنیت جلد شروع ہو گی، ان شاء اللہ۔","Can't afford it? Ask for a free code":"استطاعت نہیں؟ مفت کوڈ مانگیں","Apply":"لاگو کریں","Supporters keep their full history ✦":"معاونین کی پوری تاریخ محفوظ رہتی ہے ✦","Your free supporter extras are unlocked.":"آپ کی مفت معاون سہولیات کھل گئیں۔","Your supporter extras are unlocked. May Allah reward you.":"آپ کی معاون سہولیات کھل گئیں۔ اللہ آپ کو اجر دے۔","That code has ended. Ask for a new one.":"اس کوڈ کی مدت ختم ہو گئی۔ نیا کوڈ مانگیں۔","That code is not valid. Check you copied all of it.":"یہ کوڈ درست نہیں۔ دیکھیں کہ پورا کاپی ہوا ہے۔","✦ Supporter of Hifdh. Jazakallahu khayran":"✦ حفظ ایپ کے معاون۔ جزاک اللہ خیراً","Suggest an improvement":"بہتری کی تجویز دیں","Found a problem or have an idea? Share it in our WhatsApp suggestions group.":"کوئی مسئلہ ملا یا کوئی خیال ہے؟ ہمارے واٹس ایپ تجاویز گروپ میں بتائیں۔","Open the suggestions group":"تجاویز گروپ کھولیں","Get updates":"اپ ڈیٹس حاصل کریں","Join our WhatsApp community to hear about new versions and features.":"نئے ورژن اور سہولیات کی خبر کے لیے ہماری واٹس ایپ کمیونٹی میں شامل ہوں۔","Join the community":"کمیونٹی میں شامل ہوں","Share the app":"ایپ شیئر کریں","Know someone memorising the Quran? Send them the app. Every ayah they learn is a reward for you too, in shaa Allah.":"کوئی قرآن حفظ کر رہا ہے؟ انہیں یہ ایپ بھیجیں۔ وہ جو آیت بھی یاد کریں گے، اس کا اجر آپ کو بھی ملے گا، ان شاء اللہ۔","Copy this link to share the app:":"ایپ شیئر کرنے کے لیے یہ لنک کاپی کریں:","Link copied ✦ Paste it to share":"لنک کاپی ہو گیا ✦ شیئر کرنے کے لیے پیسٹ کریں","“Our Lord, accept this from us. You are the All-Hearing, the All-Knowing.” · Al-Baqarah 127":"”اے ہمارے رب! ہم سے قبول فرما، بے شک تو ہی سننے والا، جاننے والا ہے۔“ · البقرہ 127","If this app helps you, please remember us, and everyone who helped make it, in your du'a. JazakAllahu khayran 💛":"اگر یہ ایپ آپ کے کام آئے تو ہمیں اور اسے بنانے میں مدد کرنے والے سب لوگوں کو اپنی دعاؤں میں یاد رکھیں۔ جزاک اللہ خیراً 💛","Our Lord, accept this from us":"اے ہمارے رب! ہم سے قبول فرما","About":"ایپ کے بارے میں","Hifdh":"حفظ","Memorise the Quran, one ayah at a time.":"قرآن حفظ کریں، ایک ایک آیت کر کے۔","Quran text:":"قرآن کا متن:","Privacy: no accounts, no ads, no tracking. Your progress, mistakes and recordings stay on your phone. Voice checking uses your phone's own dictation (on iPhone, Apple's), which may process your voice on Apple's servers.":"رازداری: نہ اکاؤنٹ، نہ اشتہار، نہ ٹریکنگ۔ آپ کی پیش رفت، غلطیاں اور ریکارڈنگز آپ کے فون پر ہی رہتی ہیں۔ آواز کی جانچ فون کی اپنی ڈکٹیشن سے ہوتی ہے (آئی فون پر Apple کی)، جو آپ کی آواز کو Apple کے سرورز پر پروسیس کر سکتی ہے۔","🔄 Check for updates":"🔄 اپ ڈیٹ چیک کریں","Could not check for updates. Check your internet connection.":"اپ ڈیٹ چیک نہیں ہو سکی۔ انٹرنیٹ کنکشن دیکھیں۔","An update is ready":"نیا ورژن تیار ہے","Tap Update. Your progress stays safe.":"”اپ ڈیٹ“ کو چھوئیں۔ آپ کی پیش رفت محفوظ رہے گی۔","Update":"اپ ڈیٹ","Stop your recording first, then tap Update":"پہلے ریکارڈنگ روکیں، پھر ”اپ ڈیٹ“ کو چھوئیں","Alhamdulillah":"الحمدللہ","In shaa Allah":"ان شاء اللہ","Jazakallahu khayran 🤍":"جزاک اللہ خیراً 🤍","Bismillah":"بسم اللہ","Today":"آج","Journey":"سفر","Feedback":"رائے","Go":"جائیں","🔊 Hear this ayah":"🔊 یہ آیت سنیں","‹ Next ayah":"‹ اگلی آیت","Previous ayah ›":"پچھلی آیت ›","Translations and tafseer from Quran.com (Quran Foundation). Saved on this phone once opened.":"تراجم اور تفسیر Quran.com (Quran Foundation) سے۔ ایک بار کھولنے پر اس فون میں محفوظ ہو جاتے ہیں۔","Loading…":"لوڈ ہو رہا ہے…","This needs the internet the first time you open it.":"پہلی بار کھولنے کے لیے انٹرنیٹ ضروری ہے۔","Could not load it. Check your connection and try again.":"لوڈ نہیں ہو سکا۔ کنکشن دیکھ کر دوبارہ کوشش کریں۔","This book has nothing for this ayah. Try another one above.":"اس کتاب میں اس آیت پر کچھ نہیں۔ اوپر سے کوئی اور کتاب چنیں۔","No meaning found for this word.":"اس لفظ کا معنی نہیں ملا۔","Word meanings need the internet the first time you open a page.":"صفحہ پہلی بار کھولنے پر الفاظ کے معانی کے لیے انٹرنیٹ ضروری ہے۔","My recordings":"میری ریکارڈنگز","My voice (that time)":"میری آواز (اُس وقت کی)","Nothing to play":"چلانے کو کچھ نہیں","Tap ▶ to play":"چلانے کے لیے ▶ کو چھوئیں","Finished your recordings ✦":"آپ کی ریکارڈنگز مکمل ✦","Could not load the bismillah, skipping it":"بسم اللہ لوڈ نہیں ہو سکی، اسے چھوڑ رہے ہیں","Could not play the recitation. Check your internet connection.":"تلاوت نہیں چل سکی۔ انٹرنیٹ کنکشن دیکھیں۔","Could not play this recording.":"یہ ریکارڈنگ نہیں چل سکی۔","That recording is not on this phone":"یہ ریکارڈنگ اس فون میں نہیں","No recording for this ayah yet. Tap Record first.":"اس آیت کی ابھی کوئی ریکارڈنگ نہیں۔ پہلے ”ریکارڈ“ کو چھوئیں۔","No recordings from this ayah onwards in this surah yet. Use Record in Learn.":"اس سورت میں اس آیت سے آگے ابھی کوئی ریکارڈنگ نہیں۔ ”سبق“ میں ”ریکارڈ“ استعمال کریں۔","Recording is not supported on this browser":"اس براؤزر میں ریکارڈنگ نہیں ہو سکتی","Recording saved 🎧":"ریکارڈنگ محفوظ ہو گئی 🎧","Could not save the recording":"ریکارڈنگ محفوظ نہیں ہو سکی","That recording was too short":"یہ ریکارڈنگ بہت مختصر تھی","Microphone not allowed":"مائیک کی اجازت نہیں","Could not save. Phone storage may be full.":"محفوظ نہیں ہو سکا۔ شاید فون کی جگہ بھر گئی ہے۔","Voice checking is not available in this browser. Open the app in Safari, or use the buttons.":"اس براؤزر میں آواز کی جانچ دستیاب نہیں۔ ایپ Safari میں کھولیں، یا بٹن استعمال کریں۔","Voice checking needs Dictation. Turn it on in Settings › General › Keyboard › Dictation, then tap Recite.":"آواز کی جانچ کے لیے Dictation ضروری ہے۔ Settings › General › Keyboard › Dictation میں اسے آن کریں، پھر ”سنائیں“ کو چھوئیں۔","Voice checking needs an internet connection.":"آواز کی جانچ کے لیے انٹرنیٹ ضروری ہے۔","Microphone access is blocked. Allow the microphone for Safari in your iPhone Settings, then tap Recite.":"مائیک کی اجازت بند ہے۔ آئی فون کی Settings میں Safari کے لیے مائیک کی اجازت دیں، پھر ”سنائیں“ کو چھوئیں۔","Could not start the microphone. Tap Recite again.":"مائیک شروع نہیں ہو سکا۔ دوبارہ ”سنائیں“ کو چھوئیں۔","Could not use the microphone. If another app is using it, close that app, then tap Recite.":"مائیک استعمال نہیں ہو سکا۔ اگر کوئی اور ایپ اسے استعمال کر رہی ہو تو وہ بند کریں، پھر ”سنائیں“ کو چھوئیں۔","The microphone keeps stopping. Tap Recite to try again.":"مائیک بار بار رک رہا ہے۔ دوبارہ کوشش کے لیے ”سنائیں“ کو چھوئیں۔","Stopped listening after a minute of silence. Tap Recite to carry on.":"ایک منٹ کی خاموشی کے بعد سماعت رک گئی۔ جاری رکھنے کے لیے ”سنائیں“ کو چھوئیں۔","Arabic voice recognition is not available on this device.":"اس ڈیوائس پر عربی آواز کی پہچان دستیاب نہیں۔","No internet connection. Try again in a moment.":"انٹرنیٹ کنکشن نہیں۔ ذرا دیر بعد کوشش کریں۔","revisions":"دہرائیاں","Practise":"مشق کریں","Create card":"کارڈ بنائیں","A picture to share and remember. A personal milestone, not an ijazah.":"شیئر کرنے اور یاد رکھنے کے لیے ایک تصویر۔ ذاتی سنگِ میل، اجازہ نہیں۔","today":"آج","yesterday":"کل","Read it while looking":"دیکھ کر پڑھیں","Recite it from memory":"زبانی پڑھیں","Listen to the reciter":"قاری کو سنیں","Listen to the reciter: tap Hear it":"قاری کو سنیں: ”سنیں“ کو چھوئیں","Your garden now":"آپ کا باغ ابھی","For the app, word meanings, the translation and tafseer.":"ایپ، الفاظ کے معانی، ترجمے اور تفسیر کے لیے۔","listen to the reciter":"قاری کو سنیں","read it while looking":"دیکھ کر پڑھیں","recite it from memory":"زبانی پڑھیں"};
+let SNM=null;
+function snUr(n){if(!SNM&&Q.length){SNM={};Q.forEach(s=>{SNM[s.name]=s.ar.replace(/^سُورَةُ\s*/,'').replace(DIA,'').replace(/ٱ/g,'ا')})}return SNM?SNM[n]:undefined}
+const urTimes=t=>t==='once'?'ایک بار':t==='twice'?'دو بار':t.replace(/^(\d+) times$/,'$1 بار');
+const urUp=a=>UR_T[a]||UR_T[a.charAt(0).toUpperCase()+a.slice(1)]||a;
+const UR_R=[
+ [/^Page (\d+)$/,'صفحہ $1'],[/^Pages (\d+)–(\d+)$/,'صفحات $1–$2'],[/^· Juz (\d+)$/,'· پارہ $1'],[/^Juz (\d+)$/,'پارہ $1'],
+ [/^Surah (.+)$/,(m,n)=>snUr(n)?'سورت '+snUr(n):m],
+ [/^(.+) · Ayah (\d+)$/,(m,n,a)=>snUr(n)?`${snUr(n)} · آیت ${a}`:m],
+ [/^(.+) (\d+:\d+)$/,(m,n,k)=>snUr(n)?`${snUr(n)} ${k}`:m],
+ [/^(\d+)\. (.+)$/,(m,i,n)=>snUr(n)?`${i}. ${snUr(n)}`:m],
+ [/^(.+) (\d+)%$/,(m,n,c)=>snUr(n)?`${snUr(n)} ${c}%`:m],
+ [/^Next: (.+), ayah (\d+)$/,(m,n,a)=>`اگلی: ${snUr(n)||n}، آیت ${a}`],
+ [/^Ayah (\d+) of (\d+) ·$/,'آیت $1 از $2 ·'],
+ [/^Explains ayahs (\d+)–(\d+) together\.$/,'آیات $1 تا $2 کی اکٹھی تفسیر۔'],
+ [/^Step (\d+) of (\d+)$/,'زینہ $1 از $2'],[/^Step (\d+)$/,'مرحلہ $1'],[/^Remove step (\d+)$/,'مرحلہ $1 ہٹائیں'],
+ [/^Round (\d+) of (\d+) ✦ (.+) \((.+)\)$/,(m,r,z,a,t)=>`چکر ${r} از ${z} ✦ ${urUp(a)} (${urTimes(t)})`],
+ [/^Round (\d+) of (\d+)$/,'چکر $1 از $2'],
+ [/^(🎧|📖|🧠) Now (.+) \((.+)\)$/,(m,i,a,t)=>`${i} اب ${urUp(a)} (${urTimes(t)})`],
+ [/^Good! (\d+) more times? to memorise it$/,'شاباش! حفظ کے لیے $1 بار اور'],
+ [/^Good! (\d+) more times?$/,'شاباش! $1 بار اور'],
+ [/^Learning · (\d+) more times?$/,'یاد ہو رہی ہے · $1 بار اور'],
+ [/^(.+) · (\d+) more times?$/,(m,a,n)=>UR_T[a]?`${UR_T[a]} · ${n} بار اور`:m],
+ [/^🎧 This step is listening: tap Hear it \((\d+) more\), or ＋1 if you have listened$/,'🎧 یہ مرحلہ سننے کا ہے: ”سنیں“ کو چھوئیں ($1 بار اور)، یا سن لیا ہو تو ＋1'],
+ [/^(\d+) saved\. Tap one to compare what you said with what is written, and listen again\.$/,'$1 محفوظ ہیں۔ کسی ایک کو چھو کر اپنا پڑھا ہوا لکھے ہوئے سے ملائیں، اور دوبارہ سنیں۔'],
+ [/^Showing your latest (\d+) of (\d+)\.$/,'آپ کی آخری $1 دکھائی جا رہی ہیں (کل $2)۔'],
+ [/^See all (\d+)$/,'تمام $1 دیکھیں'],
+ [/^(\d+) words? missed$/,(m,n)=>n==='1'?'1 لفظ چھوٹا':`${n} الفاظ چھوٹے`],
+ [/^(\d+) mistakes? · last (.+)$/,(m,n,t)=>`${n} ${n==='1'?'غلطی':'غلطیاں'} · آخری بار ${UR_T[t]||t}`],
+ [/^(\d+) days? of practice in the last (\d+) weeks$/,'پچھلے $2 ہفتوں میں $1 دن مشق'],
+ [/^(\d+) ayahs? to revise first, then new ayahs$/,'پہلے $1 آیات کی دہرائی، پھر نئی آیات'],
+ [/^([\d,]+) more ayahs to rise to the next step$/,'اگلے زینے تک مزید $1 آیات'],
+ [/^([\d,]+) more ayahs until your garden grows$/,'باغ بڑھنے تک مزید $1 آیات'],
+ [/^(\d+) new ayahs today\. Masha'Allah!$/,'آج $1 نئی آیات۔ ماشاءاللہ!'],
+ [/^Could not load ayah (\d+), skipping it$/,'آیت $1 لوڈ نہیں ہو سکی، اسے چھوڑ رہے ہیں'],
+ [/^Finished Surah (.+) ✦$/,(m,n)=>`سورت ${snUr(n)||n} مکمل ✦`],
+ [/^Moving on to ayah (\d+)$/,'اب آیت $1'],
+ [/^New badge: (.+)$/,(m,b)=>`نیا بیج: ${UR_T[b]||b}`],
+ [/^✦ Earned: (.+)$/,(m,b)=>`✦ حاصل: ${UR_T[b]||b}`],
+ [/^🔒 Unlocks at (\d+)% · ([\d,]+) more ayahs$/,'🔒 $1% پر کھلے گا · مزید $2 آیات'],
+ [/^🔒 (.+)$/,(m,b)=>UR_T[b]?`🔒 ${UR_T[b]}`:m],
+ [/^Unlocked at (\d+)%$/,'$1% پر کھلا'],
+ [/^Updated to Version (.+) ✦$/,'ورژن $1 میں اپ ڈیٹ ہو گئی ✦'],
+ [/^You have the latest version \((.+)\) ✦$/,'آپ کے پاس تازہ ترین ورژن ($1) ہے ✦'],
+ [/^Version (.+)$/,'ورژن $1'],[/^Hifdh (.+) is ready$/,'حفظ $1 تیار ہے'],
+ [/^You rose to step (\d+)$/,'آپ زینہ $1 پر ہیں'],
+ [/^✨ (\d+)% matched$/,'✨ $1% درست'],
+ [/^Revision · (\d+) left$/,'دہرائی · $1 باقی'],
+ [/^Unmark (.+)\?$/,(m,x)=>`${urOne(x)||x} سے نشان ہٹائیں؟`],
+ [/^([\d.]+) years?$/,'$1 سال'],[/^(\d+) months?$/,'$1 ماہ'],[/^(\d+) days?$/,'$1 دن'],
+ [/^Your supporter code ended on (.+)\. Thank you for your support! Enter a new code to keep the extras\.$/,'آپ کا معاون کوڈ $1 کو ختم ہو گیا۔ آپ کے تعاون کا شکریہ! سہولیات جاری رکھنے کے لیے نیا کوڈ درج کریں۔'],
+ [/^✦ Extras unlocked until (.+), a gift\. May Allah reward you both\.$/,'✦ سہولیات $1 تک کھلی ہیں، ایک تحفہ۔ اللہ آپ دونوں کو اجر دے۔'],
+ [/^✦ Jazakallahu khayran for supporting Hifdh\. Extras unlocked until (.+)\.$/,'✦ تعاون کے لیے جزاک اللہ خیراً۔ سہولیات $1 تک کھلی ہیں۔'],
+];
+function urOne(k){const d=UR_T[k];if(d!==undefined)return d;for(const x of UR_R){if(x[0].test(k)){const u=k.replace(x[0],x[1]);if(u!==k)return u}}return null}
+function urT(v){const k=String(v).trim();if(!k||!/[A-Za-z]/.test(k))return null;let u=urOne(k);
+ if(u===null&&k.indexOf(' · ')>=0){const ps=k.split(' · '),qs=ps.map(urOne);if(qs.some(x=>x!==null))u=ps.map((x,i)=>qs[i]!==null?qs[i]:x).join(' · ')}
+ return u===null?null:String(v).replace(k,()=>u)}
+const tx=t=>{if(!UI_UR||!t)return t;const u=urT(t);return u===null?t:u};
+const I18N_SKIP='#mushaf,.tfBody,.tfTr,#tfTrSel,#tfSel,script,style,[data-noi18n]';
+function urEl(el){for(const a of ['aria-label','placeholder','title']){const v=el.getAttribute(a);if(v){const u=urT(v);if(u!==null&&u!==v)el.setAttribute(a,u)}}}
+function urNode(n){if(n.nodeType===3){const u=urT(n.nodeValue);if(u!==null&&u!==n.nodeValue)n.nodeValue=u;return}
+ if(n.nodeType!==1||n.matches(I18N_SKIP))return;urEl(n);for(let c=n.firstChild;c;c=c.nextSibling)urNode(c)}
+function urStart(){const h=document.documentElement;h.lang='ur';h.dir='rtl';loadUrduFont();urNode(document.body);
+ new MutationObserver(ms=>{for(const m of ms){const t=m.target,el=t.nodeType===1?t:t.parentElement;if(!el||el.closest(I18N_SKIP))continue;
+   if(m.type==='childList')m.addedNodes.forEach(urNode);else if(m.type==='characterData')urNode(t);else urEl(t)}})
+  .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['aria-label','placeholder','title']})}
 if(S.lang==='ur')loadUrduFont();
+if(UI_UR)urStart();
 function setDir(el,l){el.dir=l==='en'?'ltr':'rtl';el.lang=l;el.classList.toggle('ur',l==='ur');el.classList.toggle('arb',l==='ar')}
 async function apiJSON(u){const ctl=window.AbortController?new AbortController():null,to=setTimeout(()=>ctl&&ctl.abort(),12000);
  try{const r=await fetch(u,ctl?{signal:ctl.signal}:{});return r.ok?await r.json():null}catch(e){return null}finally{clearTimeout(to)}}
@@ -1217,6 +1305,8 @@ function methodUI(){const box=$('mthChips');if(!box)return;const cp=(S.mth&&S.mt
   +`<div class="mstep mround"><span>Repeat all of this</span>${st(`mSet(-1,'z',`,m.z,1,20,'Rounds')}<span>${m.z>1?'times':'time'}</span></div>`:'';
  if(!m){$('mthSum').textContent='Each new ayah: recite it correctly 3 times, looking or from memory. Tap Recite and Hifdh counts for you.';return}
  const per=m.steps.reduce((a,x)=>a+x.n,0);
+ if(UI_UR){const ut=n=>n===1?'ایک بار':n===2?'دو بار':n+' بار',us={l:n=>`قاری کو ${ut(n)} سنیں`,r:n=>`${ut(n)} دیکھ کر پڑھیں`,m:n=>`${ut(n)} زبانی پڑھیں`};
+  $('mthSum').innerHTML=`ہر نئی آیت: ${m.steps.map(x=>`${MT[x.t].i} ${us[x.t](x.n)}`).join(' ← ')}${m.z>1?`۔ یہ سب ${ut(m.z)} دہرائیں: کل ${per*m.z}`:''}۔<br>دیکھ کر پڑھنے کے لیے الفاظ نظر آتے ہیں اور زبانی پڑھنے کے لیے خود چھپ جاتے ہیں۔ ”سنائیں“ سے پڑھنا اور ”سنیں“ سے سننا خود گنا جاتا ہے؛ ＋1 سے ایک بار ہاتھ سے گنیں۔ ”مجھے یاد ہے ✓“ پہلے سے یاد آیت کو حفظ شدہ کر دیتا ہے۔`;return}
  $('mthSum').innerHTML=`Each new ayah: ${m.steps.map(x=>`${MT[x.t].i} ${MT[x.t].v} ${times(x.n)}`).join(' → ')}${m.z>1?`. Repeat all of this ${times(m.z)}: ${per*m.z} in all`:''}.<br>Words show for reading and hide for reciting from memory by themselves. Reciting with Recite and listening with Hear it count by themselves; ＋1 counts one by hand. "I know it ✓" marks an ayah you already know.`}
 function mApply(){save();methodUI();mthRun='';if(Q.length){updInfo();paint()}}
 function mPick(id){const o=S.mth||{},c=o.c&&o.c.steps&&o.c.steps.length?o.c:null;
@@ -1478,8 +1568,8 @@ function refreshToday(){if(!Q.length)return;renderMis();const due=dueKeys().leng
  const nx=nextNewFrom(S.last||'1:1');
  $('startHint').textContent=due?`${due} ayah${due>1?'s':''} to revise first, then new ayahs`:nw>=S.goal?'Today\'s goal is done, masha\'Allah! Keep going if you like ✦':nx?`Next: ${Q[nx.s-1].name}, ayah ${nx.a}`:'You have memorised the whole Quran. Allahumma barik!';
  $('startBtn').textContent=due?'Start revision':'Start'}
-function setDate(){const d=new Date();let h='';try{h=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){}
- $('hdate').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+(h?' · '+h:'')}
+function setDate(){const d=new Date();let h='';try{h=new Intl.DateTimeFormat((UI_UR?'ur':'en')+'-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){}
+ $('hdate').textContent=d.toLocaleDateString(UI_UR?'ur-PK':'en-GB',{weekday:'long',day:'numeric',month:'long'})+(h?' · '+h:'')}
 
 /* ---------- Journey ---------- */
 function renderJourney(){if(!Q.length)return;const st=stats(),p=st.pct,left=TOTAL-st.done;
@@ -1487,7 +1577,7 @@ function renderJourney(){if(!Q.length)return;const st=stats(),p=st.pct,left=TOTA
  $('ringArc').style.strokeDashoffset=552.9*(1-Math.max(st.done?0.01:0,p/100));
  $('jDone').textContent=fmt(st.done);$('jLeft').textContent=fmt(left);
  if(left){const days=Math.ceil(left/S.goal);let t=days<60?`${days} days`:days<730?`${Math.round(days/30.4)} months`:`${(days/365).toFixed(1)} years`;
-  $('eta').innerHTML=`At <b>${S.goal}</b> new ayahs a day, you could finish in about <b>${t}</b>, in shaa Allah.`}else $('eta').textContent='You have memorised the whole Quran. Allahumma barik!';
+  $('eta').innerHTML=UI_UR?`روزانہ <b>${S.goal}</b> نئی آیات کے حساب سے تقریباً <b>${t}</b> میں مکمل ہو سکتا ہے، ان شاء اللہ۔`:`At <b>${S.goal}</b> new ayahs a day, you could finish in about <b>${t}</b>, in shaa Allah.`}else $('eta').textContent='You have memorised the whole Quran. Allahumma barik!';
  const g=gardenStage(p);$('gardenImg').src=`garden${g+1}.png`;$('gTitle').textContent=GARDEN[g].name;
  $('gNext').textContent=g<4?`${fmt(Math.max(1,Math.ceil(GARDEN[g+1].at/100*TOTAL)-st.done))} more ayahs until your garden grows`:'In full bloom, masha\'Allah';
  $('gThumbs').innerHTML=GARDEN.map((x,i)=>`<button onclick="openGarden(${i})"><img src="garden${i+1}.png" class="${i>g?'lock':''}${i===g?' cur':''}" alt="${x.name}">${i>g?'<b>🔒</b>':''}</button>`).join('');
@@ -1525,7 +1615,7 @@ function markKeys(keys,on){const t=today();let c=0;const win=Math.max(14,Math.ce
  keys.forEach(k=>{if(S.mp)delete S.mp[k];if(on){if(S.lv[k]!==3){S.lv[k]=3;S.iv[k]=7;S.rv[k]=t+1+(c%win);c++}}else if(S.lv[k]){delete S.lv[k];delete S.rv[k];delete S.iv[k];c++}});
  checkMilestones(false);save();markGrids();refreshToday();if(mode!=='revise'){updInfo();paint()}
  toast(on?`Marked ${fmt(c)} ayah${c===1?'':'s'} as known ✦`:`Unmarked ${fmt(c)} ayah${c===1?'':'s'}`)}
-function toggleKeys(keys,label){if(keys.every(k=>S.lv[k]===3)){if(confirm(`Unmark ${label}?`))markKeys(keys,false)}else markKeys(keys,true)}
+function toggleKeys(keys,label){if(keys.every(k=>S.lv[k]===3)){if(confirm(tx(`Unmark ${label}?`)))markKeys(keys,false)}else markKeys(keys,true)}
 function markGrids(){if(!Q.length)return;const st=stats();
  methodUI();langUI();
  $('goalChips').innerHTML=[3,5,10,20].map(n=>`<button class="${S.goal===n?'on':''}" onclick="S.goal=${n};save();markGrids();refreshToday()">${n} a day</button>`).join('');
@@ -1545,13 +1635,13 @@ async function exportData(){toast('Preparing backup…');let audioMap={};try{con
  else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove()}}
 async function importData(f){if(!f)return;
  try{const j=JSON.parse(await f.text());if(!j.S||typeof j.S!=='object')throw 0;
-  if(!confirm('Replace the progress on this phone with this backup?')){$('impFile').value='';return}
+  if(!confirm(tx('Replace the progress on this phone with this backup?'))){$('impFile').value='';return}
   toast('Restoring…');for(const k in(j.audio||{})){try{const blob=await(await fetch(j.audio[k])).blob();await putRec(k,blob)}catch(e){}}
   localStorage.setItem(KEY,JSON.stringify(j.S));S=loadS();save();for(const k in urls)delete urls[k];
   refreshAll();toast('Backup restored ✦')}
  catch(e){toast('That file is not a Hifdh backup')}
  $('impFile').value=''}
-async function resetAll(){if(!confirm('Reset ALL progress and recordings on this phone?'))return;if(!confirm('Are you sure? This cannot be undone.'))return;
+async function resetAll(){if(!confirm(tx('Reset ALL progress and recordings on this phone?')))return;if(!confirm(tx('Are you sure? This cannot be undone.')))return;
  const g=S.goal,sup=S.sup,mt=S.mth,sp=S.spread,lg=S.lang;localStorage.removeItem(KEY);S=loadS();S.goal=g;if(sup)S.sup=sup;if(mt)S.mth=mt;if(sp===false)S.spread=false;if(lg)S.lang=lg;save();  /* starting over keeps a supporter code, your method and language */try{await clearRecs()}catch(e){}refreshAll();toast('Progress reset. A fresh start, bismillah ✦')}
 
 /* ---------- feedback & updates ---------- */
@@ -1562,11 +1652,11 @@ function setupFeedback(){
  $('verTag').textContent='Version '+SETTINGS.version;
 }
 const appUrl=()=>(SETTINGS.appLink||'').trim()||(location.origin+location.pathname);
-async function shareApp(){const url=appUrl(),text='Hifdh: a free app to help you memorise the Quran, one ayah at a time.';
+async function shareApp(){const url=appUrl(),text=UI_UR?'حفظ: قرآن حفظ کرنے کے لیے ایک مفت ایپ، ایک ایک آیت کر کے۔':'Hifdh: a free app to help you memorise the Quran, one ayah at a time.';
  if(navigator.share){try{await navigator.share({title:'Hifdh',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(url);toast('Link copied ✦ Paste it to share')}
  catch(e){const t=document.createElement('textarea');t.value=url;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();t.setSelectionRange(0,url.length);
-  let ok=false;try{ok=document.execCommand('copy')}catch(_){}t.remove();ok?toast('Link copied ✦ Paste it to share'):prompt('Copy this link to share the app:',url)}}
+  let ok=false;try{ok=document.execCommand('copy')}catch(_){}t.remove();ok?toast('Link copied ✦ Paste it to share'):prompt(tx('Copy this link to share the app:'),url)}}
 
 /* ---------- mistakes: what you missed, what you said, your voice ---------- */
 /* S.mis: [{id,k,t,m,x:[missed word indexes],s:'words heard',v:1 if your voice was kept, mk:1 if you marked it yourself}] */
@@ -1583,7 +1673,7 @@ function misLog(p,all){if(!p||p.logged||!p.k||!Q.length)return null;p.logged=tru
  if(vrec.pend&&vrec.pend.k===p.k&&Date.now()-vrec.pend.t<6e5){saveClip(r,vrec.pend.b);vrec.pend=null}
  return r}
 function misMark(k){const L=S.mis||[],last=L[L.length-1];if(last&&last.k===k&&last.mk&&Date.now()-last.t<36e5){last.t=Date.now();save();renderMis();return}misAdd({k,mk:1})}
-function misAge(t){const d=dayNum(new Date(t)),n=today();return d===n?'today':d===n-1?'yesterday':new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}
+function misAge(t){const d=dayNum(new Date(t)),n=today();return d===n?'today':d===n-1?'yesterday':new Date(t).toLocaleDateString(UI_UR?'ur-PK':'en-GB',{day:'numeric',month:'short'})}
 const misWhat=r=>r.mk?'marked to practise':`${r.x.length} word${r.x.length>1?'s':''} missed`;
 function renderMis(){const el=$('misList');if(!el||!Q.length)return;const L=misList();
  $('misSub').textContent=L.length?`${L.length} saved. Tap one to compare what you said with what is written, and listen again.`:'When you recite and miss words, the ayah is saved here so you can compare what you said with what is written, and listen again.';
@@ -1654,7 +1744,7 @@ async function loadSup(){const c=S.sup&&S.sup.c,r=c?await checkCode(c):null,was=
  SUP=r&&r.x>=today()?{ok:true,t:r.t,x:r.x,ended:false}:{ok:false,t:0,x:r?r.x:0,ended:!!r};supKnown=true;
  let want=document.documentElement.dataset.theme;try{want=localStorage.getItem('hifdh-theme')||want}catch(e){}applyTheme(want);
  supUI();renderMis();if(Q.length&&$('journey').classList.contains('on'))renderJourney();if(was!==SUP.ok&&Q.length)markGrids()}
-const dayDate=n=>new Date(n*864e5).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+const dayDate=n=>new Date(n*864e5).toLocaleDateString(UI_UR?'ur-PK':'en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 function supUI(){const link=(SETTINGS.supportLink||'').trim(),free=(SETTINGS.freeCodeLink||'').trim()||(SETTINGS.suggestionsLink||'').trim();
  $('supLink').classList.toggle('hidden',!link);if(link)$('supLink').href=link;$('supSoon').classList.toggle('hidden',!!link);
  $('supFree').classList.toggle('hidden',!free);if(free)$('supFree').href=free;
@@ -1682,24 +1772,24 @@ function renderInsights(){const el=$('insBody');if(!el||!Q.length)return;
  const W=weakAyahs(),F=forecast(),mx=Math.max(1,...F),M=milestones();
  el.innerHTML=`<p class="sub" style="margin-bottom:8px">Your last 7 days, compared with the week before</p><div class="itiles">${tile(sumDays(S.nw,a,b),sumDays(S.nw,pa,pb),'new ayahs')}${tile(sumDays(S.rvd,a,b),sumDays(S.rvd,pa,pb),'revisions')}${tile(countDays(a,b),countDays(pa,pb),'days practised')}${tile(misIn(a,b),misIn(pa,pb),'mistakes saved')}</div>
   <h3>Weakest ayahs</h3>${W.length?W.map(w=>{const[s1]=w.k.split(':').map(Number);return`<div class="wrow"><div><b>${esc(Q[s1-1].name)} ${w.k}</b><span>${w.n} mistake${w.n>1?'s':''} · last ${misAge(w.t)}</span></div><button class="soft" onclick="goPractise('${w.k}')">Practise</button></div>`}).join(''):'<p class="sub">No weak ayahs yet. Keep reciting ✦</p>'}
-  <h3>Due in the next 7 days</h3><div class="fc">${F.map((n,i)=>`<div><b>${n}</b><i style="height:${Math.round(n/mx*80)}%"></i>${i?new Date((t+i)*864e5).toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'}):'Today'}</div>`).join('')}</div>
+  <h3>Due in the next 7 days</h3><div class="fc">${F.map((n,i)=>`<div><b>${n}</b><i style="height:${Math.round(n/mx*80)}%"></i>${i?new Date((t+i)*864e5).toLocaleDateString(UI_UR?'ur-PK':'en-GB',{weekday:'short',timeZone:'UTC'}):'Today'}</div>`).join('')}</div>
   <h3>Milestone cards</h3>${M.length?`<div class="msRow"><select id="msSel" aria-label="Milestone">${M.map(m=>`<option value="${m.v}">${esc(m.l)}</option>`).join('')}</select><button class="soft" onclick="makeCard()">Create card</button></div><p class="sub" style="margin:8px 0 0">A picture to share and remember. A personal milestone, not an ijazah.</p>`:'<p class="sub">Finish a surah to create your first milestone card.</p>'}`}
 async function makeCard(){if(!SUP.ok)return;const v=$('msSel').value,m=milestones().find(x=>x.v===v);if(!m)return;
- let name=S.name||'';const n=prompt('Name to show on the card',name);if(n===null)return;name=n.trim().slice(0,40);S.name=name;save();
+ let name=S.name||'';const n=prompt(tx('Name to show on the card'),name);if(n===null)return;name=n.trim().slice(0,40);S.name=name;save();
  let ar='';if(v==='all')ar='القرآن الكريم';else if(v[0]==='j')ar='الجزء '+arNum(v.slice(1));else ar=Q[+v.slice(1)-1].ar;
  try{await Promise.all([document.fonts.load('700 90px "Cormorant Garamond"'),document.fonts.load('80px Amiri')])}catch(e){}
  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),gold='#e8c66e';
  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0c1a3c');bg.addColorStop(1,'#050b1c');g.fillStyle=bg;g.fillRect(0,0,W,H);
  g.strokeStyle=gold;g.lineWidth=6;g.strokeRect(40,40,W-80,H-80);g.lineWidth=2;g.strokeRect(62,62,W-124,H-124);
  g.textAlign='center';g.fillStyle=gold;g.font='80px Amiri';g.fillText('الحمد لله',W/2,250);
- g.fillStyle='#a7b1c8';g.font='600 34px "Cormorant Garamond"';g.fillText('A HIFDH MILESTONE',W/2,330);
- g.fillStyle='#f4eedc';g.font='700 84px "Cormorant Garamond"';g.fillText(name||'In shaa Allah',W/2,500,W-200);
- g.fillStyle='#a7b1c8';g.font='italic 44px "Cormorant Garamond"';g.fillText('has memorised',W/2,590);
- g.fillStyle=gold;g.font='700 72px "Cormorant Garamond"';g.fillText(m.l,W/2,700,W-200);g.font='76px Amiri';g.fillText(ar,W/2,810,W-200);
- let hij='';try{hij=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(new Date())}catch(e){}
- g.fillStyle='#f4eedc';g.font='36px "Cormorant Garamond"';g.fillText(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+(hij?' · '+hij:''),W/2,930,W-160);
- g.fillStyle=gold;g.font='54px Amiri';g.fillText('رَبَّنَا تَقَبَّلْ مِنَّا',W/2,1060);g.fillStyle='#a7b1c8';g.font='italic 32px "Cormorant Garamond"';g.fillText('Our Lord, accept this from us',W/2,1110);
- g.font='28px "Cormorant Garamond"';g.fillText('Hifdh · a personal milestone, not an ijazah',W/2,1230);
+ g.fillStyle='#a7b1c8';g.font='600 34px "Cormorant Garamond"';g.fillText(UI_UR?'حفظ کا سنگِ میل':'A HIFDH MILESTONE',W/2,330);
+ g.fillStyle='#f4eedc';g.font='700 84px "Cormorant Garamond"';g.fillText(name||(UI_UR?'ان شاء اللہ':'In shaa Allah'),W/2,500,W-200);
+ g.fillStyle='#a7b1c8';g.font='italic 44px "Cormorant Garamond"';g.fillText(UI_UR?(name?'کا سنگِ میل':'حفظ مکمل'):'has memorised',W/2,590);
+ g.fillStyle=gold;g.font='700 72px "Cormorant Garamond"';g.fillText(tx(m.l),W/2,700,W-200);g.font='76px Amiri';g.fillText(ar,W/2,810,W-200);
+ let hij='';try{hij=new Intl.DateTimeFormat((UI_UR?'ur':'en')+'-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(new Date())}catch(e){}
+ g.fillStyle='#f4eedc';g.font='36px "Cormorant Garamond"';g.fillText(new Date().toLocaleDateString(UI_UR?'ur-PK':'en-GB',{day:'numeric',month:'long',year:'numeric'})+(hij?' · '+hij:''),W/2,930,W-160);
+ g.fillStyle=gold;g.font='54px Amiri';g.fillText('رَبَّنَا تَقَبَّلْ مِنَّا',W/2,1060);g.fillStyle='#a7b1c8';g.font='italic 32px "Cormorant Garamond"';g.fillText(tx('Our Lord, accept this from us'),W/2,1110);
+ g.font='28px "Cormorant Garamond"';g.fillText(UI_UR?'حفظ · ذاتی سنگِ میل، اجازہ نہیں':'Hifdh · a personal milestone, not an ijazah',W/2,1230);
  const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob){toast('Could not create the card');return}
  const file=new File([blob],'hifdh-milestone.png',{type:'image/png'});
  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Hifdh milestone'})}catch(e){}}
