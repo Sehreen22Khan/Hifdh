@@ -11,16 +11,20 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <title>Hifdh</title>
-<script id="theme">(function(){var t="night";try{t=localStorage.getItem("hifdh-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"day":"night")}catch(e){}document.documentElement.dataset.theme=t;if(t==="day"){var m=document.querySelector("meta[name=apple-mobile-web-app-status-bar-style]");if(m)m.content="default";var c=document.querySelector("meta[name=theme-color]");if(c)c.content="#f4ecda"}})()</script>
+<script id="theme">(function(){var t="night";try{t=localStorage.getItem("hifdh-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"day":"night")}catch(e){}var L={day:"#f4ecda",sepia:"#efe3c8",green:"#e4eee0",rose:"#f5e8e5"},D={night:"#070f24",midnight:"#02040a"};if(!L[t]&&!D[t])t="night";var de=document.documentElement;de.dataset.theme=t;de.dataset.tone=L[t]?"light":"dark";var c=document.querySelector("meta[name=theme-color]");if(c)c.content=L[t]||D[t];if(L[t]){var m=document.querySelector("meta[name=apple-mobile-web-app-status-bar-style]");if(m)m.content="default"}})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
 <style id="appcss">
-:root{--bg:#070f24;--card:rgba(12,25,54,.80);--line:rgba(230,195,106,.22);--gold:#e8c66e;--gold2:#b98d2c;--em:#3cc08c;--text:#f4eedc;--mut:#a7b1c8;--red:#e8655a;--field:rgba(255,255,255,.06);--paper:#0c1836;--ink:#f1e8cf;--hl:rgba(232,198,110,.17);--ok:#6fe3ab;--miss:#ff8f85;--navbg:rgba(6,13,32,.92);--opt:#0c1936;--frame:#c9a24a}
-[data-theme=day]{--bg:#f4ecda;--card:rgba(255,252,244,.93);--line:rgba(150,110,30,.28);--gold:#946510;--gold2:#6f4a08;--text:#2a2216;--mut:#6c6352;--field:rgba(60,40,0,.05);--paper:#fffaf0;--ink:#16130e;--hl:rgba(214,160,40,.22);--ok:#0b7f4c;--miss:#c23a2e;--navbg:rgba(250,245,232,.96);--opt:#fffaf0;--frame:#b8892e}
+:root{--ov1:rgba(7,15,36,.55);--ov2:rgba(7,15,36,.93);--bg:#070f24;--card:rgba(12,25,54,.80);--line:rgba(230,195,106,.22);--gold:#e8c66e;--gold2:#b98d2c;--em:#3cc08c;--text:#f4eedc;--mut:#a7b1c8;--red:#e8655a;--field:rgba(255,255,255,.06);--paper:#0c1836;--ink:#f1e8cf;--hl:rgba(232,198,110,.17);--ok:#6fe3ab;--miss:#ff8f85;--navbg:rgba(6,13,32,.92);--opt:#0c1936;--frame:#c9a24a}
+[data-theme=day]{--bg:#f4ecda;--card:rgba(255,252,244,.93);--line:rgba(150,110,30,.28);--gold:#946510;--gold2:#6f4a08;--text:#2a2216;--mut:#6c6352;--field:rgba(60,40,0,.05);--paper:#fffaf0;--ink:#16130e;--hl:rgba(214,160,40,.22);--ok:#0b7f4c;--miss:#c23a2e;--navbg:rgba(250,245,232,.96);--opt:#fffaf0;--frame:#b8892e;--ov1:rgba(244,236,218,.9);--ov2:rgba(244,236,218,.97)}
+[data-theme=sepia]{--bg:#efe3c8;--card:rgba(251,244,228,.94);--line:rgba(130,92,30,.3);--gold:#8a5a12;--gold2:#683f06;--text:#2b2014;--mut:#6f604a;--field:rgba(80,50,10,.06);--paper:#f7edd5;--ink:#2a1c0c;--hl:rgba(196,140,40,.24);--ok:#2f7a2f;--miss:#b2392a;--navbg:rgba(247,237,213,.96);--opt:#f7edd5;--frame:#a9792a;--ov1:rgba(239,227,200,.9);--ov2:rgba(239,227,200,.97)}
+[data-theme=green]{--bg:#e4eee0;--card:rgba(247,252,245,.94);--line:rgba(46,104,60,.28);--gold:#2f6b3c;--gold2:#1f4d2a;--text:#1c261d;--mut:#5b6b5c;--field:rgba(20,70,30,.06);--paper:#f2f8ee;--ink:#14211a;--hl:rgba(90,160,100,.22);--ok:#0f6b3a;--miss:#b4382c;--navbg:rgba(242,248,238,.96);--opt:#f2f8ee;--frame:#7ea86b;--ov1:rgba(228,238,224,.9);--ov2:rgba(228,238,224,.97)}
+[data-theme=rose]{--bg:#f5e8e5;--card:rgba(255,249,247,.94);--line:rgba(150,70,80,.26);--gold:#94485a;--gold2:#73303f;--text:#2c1b1e;--mut:#735f63;--field:rgba(90,20,40,.05);--paper:#fff6f3;--ink:#2a1518;--hl:rgba(200,110,130,.2);--ok:#2b7a4b;--miss:#b3322c;--navbg:rgba(255,246,243,.96);--opt:#fff6f3;--frame:#c48b93;--ov1:rgba(245,232,229,.9);--ov2:rgba(245,232,229,.97)}
+[data-theme=midnight]{--bg:#02040a;--card:rgba(10,14,26,.86);--line:rgba(217,184,103,.2);--gold:#d9b867;--gold2:#a8873e;--text:#ece6d6;--mut:#8f97ab;--field:rgba(255,255,255,.05);--paper:#05070e;--ink:#e9e3d2;--hl:rgba(217,184,103,.16);--navbg:rgba(2,4,10,.95);--opt:#0a0e1a;--frame:#a8873e;--ov1:rgba(2,4,10,.75);--ov2:rgba(2,4,10,.97)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
-body{background-color:var(--bg);background-image:linear-gradient(180deg,rgba(7,15,36,.55),rgba(7,15,36,.93)),url(pattern.png);background-size:auto,320px;color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+body{background-color:var(--bg);background-image:linear-gradient(180deg,var(--ov1),var(--ov2)),url(pattern.png);background-size:auto,320px;color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh}
 main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 100px)}
 .hidden{display:none!important}
 .tab{display:none;animation:fade .35s ease}.tab.on{display:block}
@@ -214,15 +218,14 @@ nav button.on svg{filter:drop-shadow(0 0 6px rgba(232,198,110,.7))}
 @keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
 @font-face{font-family:"UthmanicHafs";src:url(https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2) format("woff2"),url(https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.ttf) format("truetype");font-display:swap}
 /* ---- themes ---- */
-[data-theme=day] body{background-image:linear-gradient(180deg,rgba(244,236,218,.9),rgba(244,236,218,.97)),url(pattern.png)}
-[data-theme=day] option{background:var(--opt)}
-[data-theme=day] .soft,[data-theme=day] .ctl .ic,[data-theme=day] .seg{background:var(--field)}
-[data-theme=day] .heat i{background:var(--field)}
-[data-theme=day] .heat .h1{background:#9fd3b9}[data-theme=day] .heat .h2{background:#5cb38b}[data-theme=day] .heat .h3{background:#2a8a67}[data-theme=day] .heat .h4{background:var(--gold)}
-[data-theme=day] .sgrid button,[data-theme=day] .jgrid button,[data-theme=day] .slist button{border-color:var(--line)}
-[data-theme=day] .toast{background:var(--paper);color:var(--text)}
-[data-theme=day] nav{background:var(--navbg)}
-[data-theme=day] .ctl .mic .ic{color:#1b1405}
+[data-tone=light] option{background:var(--opt)}
+[data-tone=light] .soft,[data-tone=light] .ctl .ic,[data-tone=light] .seg{background:var(--field)}
+[data-tone=light] .heat i{background:var(--field)}
+[data-tone=light] .heat .h1{background:#9fd3b9}[data-tone=light] .heat .h2{background:#5cb38b}[data-tone=light] .heat .h3{background:#2a8a67}[data-tone=light] .heat .h4{background:var(--gold)}
+[data-tone=light] .sgrid button,[data-tone=light] .jgrid button,[data-tone=light] .slist button{border-color:var(--line)}
+[data-tone=light] .toast{background:var(--paper);color:var(--text)}
+[data-tone=light] nav{background:var(--navbg)}
+[data-tone=light] .ctl .mic .ic{color:#1b1405}
 .topR{display:flex;gap:8px;align-items:center}
 .themeBtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:18px;background:var(--field)}
 /* ---- mushaf reader ---- */
@@ -358,6 +361,49 @@ body.mrOn .player{z-index:47;bottom:calc(env(safe-area-inset-bottom) + 10px)}
 .mrN button{padding:8px 11px;border-radius:12px;border:1px solid var(--line);color:var(--text);font-size:13px}
 .mrN button:disabled{opacity:.3}
 .sub a{color:var(--gold)}
+/* ---- supporter ---- */
+.sup .supL{margin:0 0 14px;padding-left:20px;color:var(--text);font-size:14.5px;line-height:1.6}
+.sup .linkbtn{margin-top:10px}
+.supCode{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:14px}
+.supCode button{padding:11px 16px}
+.supSt{margin:10px 0 0;color:var(--gold)}
+.supTag{font:600 11px -apple-system,sans-serif;letter-spacing:.5px;color:var(--gold);border:1px solid var(--line);border-radius:99px;padding:2px 8px;vertical-align:middle;margin-left:6px}
+.chips button.lock{opacity:.6}
+/* ---- insights ---- */
+.ins h3{font:700 17px/1.2 "Cormorant Garamond",serif;color:var(--gold);margin:18px 0 8px}
+.itiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.itile{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--field)}
+.itile b{display:block;font:700 26px "Cormorant Garamond",serif;color:var(--gold)}
+.itile span{font-size:12.5px;color:var(--mut)}
+.itile i{font-style:normal;font-size:12px;margin-left:4px}
+.itile i.up{color:var(--ok)}.itile i.dn{color:var(--miss)}
+.wrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.wrow:last-child{border-bottom:0}
+.wrow div{flex:1;min-width:0}.wrow b{display:block;font-size:14px}.wrow span{font-size:12px;color:var(--mut)}
+.wrow button{padding:8px 12px;font-size:13px}
+.fc{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:120px}
+.fc div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--mut)}
+.fc i{display:block;width:70%;min-height:3px;border-radius:6px 6px 2px 2px;background:linear-gradient(var(--gold),var(--gold2))}
+.fc b{font-size:12px;color:var(--text);margin-bottom:3px}
+.msRow{display:grid;grid-template-columns:1fr auto;gap:8px}
+.insLock{position:relative;margin-top:10px}
+.insBlur{filter:blur(5px);opacity:.55;pointer-events:none}
+.insLock .gold{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap}
+img.gm-dawn{filter:sepia(.25) saturate(1.25) hue-rotate(-25deg) brightness(1.05)}
+img.gm-sunset{filter:sepia(.5) saturate(1.6) hue-rotate(-15deg) brightness(.93)}
+img.gm-night{filter:sepia(1) hue-rotate(185deg) saturate(1.5) brightness(.55)}
+/* ---- tablets / iPad ---- */
+#practice .mushaf{margin-left:auto;margin-right:auto}
+@media (min-width:700px){main{max-width:760px}}
+@media (min-width:1000px){
+ main{max-width:1180px}
+ #journey,#mine,#feedback,#today>.top,#today>.dua,#today>.card:not(#practice){max-width:760px;margin-left:auto;margin-right:auto}
+ #practice{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:repeat(9,auto) 1fr auto;column-gap:24px;align-items:start}
+ #practice>*{grid-column:2}
+ #practice>#mushaf{grid-column:1;grid-row:1/11;width:100%} /* fill the column; narrowed pages are centred by the auto margins */#practice>#pnav{grid-column:1;grid-row:11}
+ #practice>.seg{grid-row:1}#practice>#pickRow{grid-row:2}#practice>#revHead{grid-row:3}#practice>.ayinfo{grid-row:4}#practice>#lvl{grid-row:5}#practice>#heard{grid-row:6}#practice>#ctl{grid-row:7}#practice>#gradeRow{grid-row:8}#practice>#listenRow{grid-row:9}
+ #practice.isEmpty>#revHead{grid-column:1/-1}
+}
 body.playing main{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)}
 </style>
 </head>
@@ -464,6 +510,8 @@ body.playing main{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)}
   <div class="tile"><b id="tSur">0</b><span>surahs complete of 114</span></div>
  </div>
 
+ <div class="card ins" id="insCard"><h2>Progress insights<span class="supTag">✦ Supporter</span></h2><div id="insBody"></div></div>
+
  <div class="card"><h2>Practice days</h2><p class="sub" id="heatCap"></p><div class="heat" id="heat"></div>
   <div class="legend">Less <i style="background:rgba(255,255,255,.07)"></i><i style="background:#1e5a49"></i><i style="background:#2a8a67"></i><i style="background:#4cc28f"></i><i style="background:var(--gold)"></i> More</div></div>
 
@@ -479,8 +527,11 @@ body.playing main{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)}
 
  <div class="card"><h2>Daily goal</h2><p class="sub">How many new ayahs would you like to memorise each day?</p><div class="chips" id="goalChips"></div></div>
 
- <div class="card"><h2>Reading &amp; sound</h2>
-  <p class="sub">Page style</p><div class="chips" id="themeChips"></div>
+ <div class="card"><h2>Look &amp; sound</h2>
+  <p class="sub">Page colour</p><div class="chips" id="themeChips"></div>
+  <p class="sub" style="margin:16px 0 8px">Garden mood</p><div class="chips" id="moodChips"></div>
+  <label class="tog"><input type="checkbox" id="awakeBox" onchange="setAwake(this.checked)"><span>☀️ Keep the screen on while Hifdh is open</span></label>
+  <p class="sub hidden" id="awakeNo" style="margin:6px 0 0">This browser cannot keep the screen on. You can set Auto-Lock to Never in Settings › Display &amp; Brightness while you memorise.</p>
   <p class="sub" style="margin:16px 0 8px">Reciter</p><select id="recSel2" onchange="setReciter(this.value)" aria-label="Reciter"></select>
   <p class="sub" style="margin:16px 0 8px">When listening, repeat each ayah</p><select id="repSel2" onchange="setRepeat(+this.value)" aria-label="Repeat"></select>
  </div>
@@ -510,6 +561,18 @@ body.playing main{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)}
  <h1 class="title">💬 Feedback &amp; updates</h1>
  <p class="sub">Help make this app better, and stay up to date with new features.</p>
 
+ <div class="card fbcard sup" id="supCard">
+  <div class="fbic">🤍</div><h2>Support Hifdh</h2>
+  <p class="sub">Hifdh is made for the sake of Allah. Reading, listening, learning, revising and checking your recitation are free for everyone, always.</p>
+  <p class="sub">If it benefits you, you can help keep it going as a monthly or yearly supporter. As a thank-you, supporters get a few extras:</p>
+  <ul class="supL"><li>📊 Progress insights: your week, weakest ayahs, what is due, milestone cards</li><li>🗂️ Your full mistake history (free keeps your latest 20)</li><li>🎨 Extra looks: more page colours, garden moods and a supporter badge</li></ul>
+  <a class="gold linkbtn" id="supLink" target="_blank" rel="noopener noreferrer">Become a supporter</a>
+  <p class="sub" id="supSoon" style="margin:10px 0 0">Supporter memberships open soon, in shaa Allah.</p>
+  <a class="soft linkbtn" id="supFree" target="_blank" rel="noopener noreferrer">Can't afford it? Ask for a free code</a>
+  <div class="supCode"><input type="text" id="supIn" placeholder="Supporter code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Supporter code"><button class="soft" onclick="applyCode()">Apply</button></div>
+  <p class="sub supSt" id="supSt"></p>
+ </div>
+
  <div class="card fbcard" id="cardSuggest">
   <div class="fbic">💡</div><h2>Suggest an improvement</h2>
   <p class="sub">Found a problem or have an idea? Share it in our WhatsApp suggestions group.</p>
@@ -537,7 +600,7 @@ body.playing main{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)}
  <div class="card">
   <h2>About</h2>
   <div class="about"><img src="icon.png" alt=""><div><b>Hifdh</b><span class="sub" style="margin:0">Memorise the Quran, one ayah at a time.</span><br><span class="ver" id="verTag"></span></div></div>
-  <p class="sub" style="margin:14px 0 0">Quran text: <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil Project</a> (tanzil.net), via alquran.cloud. Mushaf page layout, word-by-word meanings and fonts: <a href="https://quran.com" target="_blank" rel="noopener noreferrer">Quran.com</a> / Quran Foundation. Mushaf (QCF) fonts: King Fahd Glorious Quran Printing Complex. Recitations: <a href="https://everyayah.com" target="_blank" rel="noopener noreferrer">EveryAyah</a>, with each reciter named in the player. App fonts: Amiri and Cormorant Garamond (SIL Open Font License).</p>
+  <p class="sub" style="margin:14px 0 0">Quran text: <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil Project</a> (tanzil.net), via alquran.cloud. Mushaf page layout, word-by-word meanings and fonts: <a href="https://quran.com" target="_blank" rel="noopener noreferrer">Quran.com</a>. Quran data provided by Quran Foundation. Mushaf (QCF) fonts: King Fahd Glorious Quran Printing Complex. Recitations: <a href="https://everyayah.com" target="_blank" rel="noopener noreferrer">EveryAyah</a>, with each reciter named in the player. App fonts: Amiri and Cormorant Garamond (SIL Open Font License).</p>
   <p class="sub" style="margin:10px 0 0">Privacy: no accounts, no ads, no tracking. Your progress, mistakes and recordings stay on your phone. Voice checking uses your phone's own dictation (on iPhone, Apple's), which may process your voice on Apple's servers.</p>
   <button class="soft" style="width:100%;margin-top:14px" onclick="checkUpdate(true)">🔄 Check for updates</button>
  </div>
@@ -584,10 +647,13 @@ body.playing main{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)}
 <script id="app">
 /* ========== SETTINGS: edit these links. Leave one as '' to hide its card. ========== */
 const SETTINGS={
- version:'3.4',
+ version:'3.5',
  communityLink:'https://chat.whatsapp.com/INKnnJ0rrD9AliIeyFUOsa',
  suggestionsLink:'https://chat.whatsapp.com/FeCkj8STUZkHilwuN1XAhy?s=cl&p=i&iam=2',
- appLink:'' /* leave blank to share this site's own address */
+ appLink:'', /* leave blank to share this site's own address */
+ supportLink:'', /* your Ko-fi page, e.g. 'https://ko-fi.com/yourname'. Leave blank until it is ready. */
+ freeCodeLink:'', /* where people can ask for a free code. Blank = the suggestions group. */
+ supKey:{x:'7crERIFNRUxmaXCAuuJ5XFJ9ChijzMFa2EsJX-Ur23M',y:'IC0mZ-AxYI7kHzzsC3O1hbqwn2bOx5Hb4rsQsxO0n8Y'} /* checks supporter codes; only the matching private key can make them */
 };
 const RECITERS=[['Alafasy_128kbps','Mishary Alafasy'],['Abdul_Basit_Murattal_192kbps','Abdul Basit (Murattal)'],['Husary_128kbps','Mahmoud Khalil Al-Husary'],['Husary_Muallim_128kbps','Al-Husary (Teaching)'],['Minshawy_Murattal_128kbps','Al-Minshawi (Murattal)'],['Abdurrahmaan_As-Sudais_192kbps','Abdurrahman As-Sudais'],['Saood_ash-Shuraym_128kbps','Saud Ash-Shuraim'],['MaherAlMuaiqly128kbps','Maher Al-Muaiqly'],['Ghamadi_40kbps','Saad Al-Ghamdi'],['Abu_Bakr_Ash-Shaatree_128kbps','Abu Bakr Ash-Shatri'],['Hudhaify_128kbps','Ali Al-Hudhaifi'],['Muhammad_Ayyoub_128kbps','Muhammad Ayyub'],['Yasser_Ad-Dussary_128kbps','Yasser Ad-Dossari'],['Nasser_Alqatami_128kbps','Nasser Al-Qatami'],['ahmed_ibn_ali_al_ajamy_128kbps','Ahmed Al-Ajmi'],['Hani_Rifai_192kbps','Hani Ar-Rifai']];
 const REPEATS=[1,2,3,5,10];
@@ -790,15 +856,20 @@ function fitLines(){const mz=$('mushaf'),box=mz.querySelector('.mlines');if(!box
  const ls=[...box.querySelectorAll('.ml')],cen=shownPage<=2,k=cen?0.94:0.985;box.style.fontSize='20px';ls.forEach(l=>l.classList.toggle('c',cen));box.classList.add('measure');
  const ws=ls.map(l=>l.getBoundingClientRect().width);box.classList.remove('measure');
  const M=Math.max(1,...ws),fw=Math.max(10,Math.min(44,20*W*k/M));let fs=fw;box.style.fontSize=fs+'px';
- if(immOn){/* full screen. Portrait: the whole page fills the screen, lines spread like a printed mushaf.
-             Landscape (too short for a readable whole page): size by width, up to 30px, and scroll down. */
-  const pg=$('imPage'),cs=getComputedStyle(pg),aH=pg.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),aW=pg.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
-  const mp=mz.querySelector('.mpage'),rows=box.children.length||15,fixed=mp.offsetHeight-box.offsetHeight,room=aH-fixed,fh=room/(rows*2.05);
-  if(room>0&&fh>=fw*0.7){fs=Math.max(10,Math.min(fw,fh));box.style.fontSize=fs+'px';box.style.setProperty('--lh',Math.max(fs*2.05,Math.min(room/rows,fs*2.7))+'px')}
-  else{fs=Math.min(fw,30);box.style.fontSize=fs+'px'}
-  if(fs<fw-0.5)mz.style.width=Math.min(aW,(M*fs/20)/k+(mp.offsetWidth-box.clientWidth)+2)+'px'}
+ const mp=mz.querySelector('.mpage'),rows=box.children.length||15,fixed=mp.offsetHeight-box.offsetHeight;let aW=0;
+ if(immOn){/* full screen. When a whole page is readable on screen (phones upright, tablets either way): fit the page to the screen, lines spread like a printed mushaf.
+             Phones on their side (too short for a readable whole page): size by width, up to 30px, and scroll down. */
+  const pg=$('imPage'),cs=getComputedStyle(pg),aH=pg.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);aW=pg.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  const room=aH-fixed,fh=room/(rows*2.05);
+  if(room>0&&(fh>=fw*0.7||fh>=17)){fs=Math.max(10,Math.min(fw,fh));box.style.fontSize=fs+'px';box.style.setProperty('--lh',Math.max(fs*2.05,Math.min(room/rows,fs*2.7))+'px')}
+  else{fs=Math.min(fw,30);box.style.fontSize=fs+'px'}}
+ else if(innerWidth>=700){/* tablets (iPad): keep the whole page on screen */
+  aW=mz.parentElement.clientWidth;const room=innerHeight-(document.body.classList.contains('playing')?230:160)-fixed,fh=room/(rows*2.05);
+  if(fh>=12&&fh<fs){fs=fh;box.style.fontSize=fs+'px'}}
+ if(aW&&fs<fw-0.5)mz.style.width=Math.min(aW,(M*fs/20)/k+(mp.offsetWidth-box.clientWidth)+2)+'px';
  ls.forEach((l,i)=>l.classList.toggle('c',cen||ws[i]<M*0.8))}
 let fitT=null;addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(fitLines,150)});
+addEventListener('orientationchange',()=>{clearTimeout(fitT);fitT=setTimeout(fitLines,300)});
 
 function paint(){
  const ck=curK(),co=ord(ck),m=prog.k===ck?prog.cm:[],full=wordsOf(cur.s,cur.a).map(w=>w.n);
@@ -872,7 +943,7 @@ function immBar(){if(!immOn)return;const p=shownPage,f=PG[p]&&ALL[PG[p][0]];
  $('imTitle').textContent=f?Q[f.s-1].name:'';$('imSub').textContent=wantMic?($('heard').textContent||'Listening…'):`Page ${p}${f?' · Juz '+f.j:''}`;
  $('imPlay').textContent=player.on&&!audio.paused?'❚❚':'▶';$('imMic').classList.toggle('live',wantMic);$('imMic').style.display=mode==='listen'?'none':'';
  const ey=$('imEye');ey.style.display=mode==='listen'?'none':'';ey.classList.toggle('on',hide);ey.setAttribute('aria-label',hide?'Show words':'Hide words');
- $('imTheme').textContent=document.documentElement.dataset.theme==='day'?'🌙':'☀️';if(wantMic)immUI(true)}
+ $('imTheme').textContent=document.documentElement.dataset.tone==='light'?'🌙':'☀️';if(wantMic)immUI(true)}
 function immPlay(){if(player.on){togglePause();return}const p=shownPage,k=PG[p]&&PG[p].some(i=>ALL[i].k===curK())?curK():ALL[PG[p][0]].k;startPlayer('reciter',k,false)}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&immOn&&immFs)closeImm()});
 document.addEventListener('keydown',e=>{if(!immOn)return;if(e.key==='Escape')closeImm();else if(e.key==='ArrowLeft')turnPage(1);else if(e.key==='ArrowRight')turnPage(-1)});
@@ -1120,7 +1191,7 @@ function startPlayer(src,fromK,single){
  if(!list.length){toast(src==='mine'?'No recordings from this ayah onwards in this surah yet. Use Record in Learn.':'Nothing to play');return}
  if(src==='reciter'&&!single&&list[0].a===1&&s!==1&&s!==9)list.unshift({s,a:1,b:true});
  player={on:true,src,list,i:0,left:S.rep||1,k:'',single:!!single};
- document.body.classList.add('playing');$('player').classList.add('on');if(immOn)requestAnimationFrame(fitLines);playItem()}
+ document.body.classList.add('playing');$('player').classList.add('on');if(immOn||innerWidth>=700)requestAnimationFrame(fitLines);playItem()}
 async function playItem(){
  if(!player.on)return;const it=player.list[player.i];if(!it){finishPlayer();return}
  const k=K(it.s,it.a);player.k=it.b?'':k;
@@ -1145,7 +1216,7 @@ audio.addEventListener('error',()=>{if(!player.on||!audio.src||audio.src.startsW
 audio.addEventListener('playing',()=>{plErr=0});
 audio.addEventListener('play',()=>updPlayerUI());audio.addEventListener('pause',()=>updPlayerUI());
 function finishPlayer(){const s=player.list.length&&player.list[player.list.length-1].s;const single=player.single;stopPlayer();if(!single)toast(player.src==='mine'?'Finished your recordings ✦':`Finished Surah ${s?Q[s-1].name:''} ✦`)}
-function stopPlayer(){player.on=false;player.k='';try{audio.pause()}catch(e){}$('player').classList.remove('on');document.body.classList.remove('playing');paint();immBar();if(immOn)requestAnimationFrame(fitLines)}
+function stopPlayer(){player.on=false;player.k='';try{audio.pause()}catch(e){}$('player').classList.remove('on');document.body.classList.remove('playing');paint();immBar();if(immOn||innerWidth>=700)requestAnimationFrame(fitLines)}
 function togglePause(){if(!player.on)return;if(audio.paused){const p=audio.play();if(p)p.catch(()=>{})}else audio.pause()}
 function updPlayerUI(){if(!player.on)return;const it=player.list[player.i];if(!it)return;
  $('plT').textContent=it.b?'Bismillah':`${Q[it.s-1].name} · Ayah ${it.a}${player.src!=='clip'&&(S.rep||1)>1?` · ${(S.rep||1)-player.left+1}/${S.rep}`:''}`;
@@ -1168,10 +1239,22 @@ function fillSettings(){const ro=RECITERS.map(r=>`<option value="${r[0]}">${r[1]
  updPlayerUI()}
 
 /* ---------- day & night ---------- */
-function applyTheme(t){t=t==='day'?'day':'night';document.documentElement.dataset.theme=t;try{localStorage.setItem('hifdh-theme',t)}catch(e){}
- $('themeBtn').textContent=t==='day'?'🌙':'☀️';const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=t==='day'?'#f4ecda':'#070f24';
- immBar();const tc=$('themeChips');if(tc)tc.innerHTML=[['night','🌙 Night'],['day','☀️ Day']].map(([v,l])=>`<button class="${t===v?'on':''}" onclick="applyTheme('${v}')">${l}</button>`).join('')}
-function toggleTheme(){applyTheme(document.documentElement.dataset.theme==='day'?'night':'day')}
+const THEMES={night:{l:'🌙 Night',tone:'dark',tc:'#070f24'},day:{l:'☀️ Day',tone:'light',tc:'#f4ecda'},sepia:{l:'📜 Sepia',tone:'light',tc:'#efe3c8',sup:1},green:{l:'🌿 Green',tone:'light',tc:'#e4eee0',sup:1},rose:{l:'🌸 Rose',tone:'light',tc:'#f5e8e5',sup:1},midnight:{l:'🌌 Midnight',tone:'dark',tc:'#02040a',sup:1}};
+let supKnown=false;
+function applyTheme(t){const want=THEMES[t]?t:'night';t=THEMES[want].sup&&!SUP.ok?(THEMES[want].tone==='light'?'day':'night'):want;const th=THEMES[t],de=document.documentElement;
+ de.dataset.theme=t;de.dataset.tone=th.tone;if(t===want||supKnown){try{localStorage.setItem('hifdh-theme',t)}catch(e){}}  /* keep a supporter's colour until the code has been checked */
+ $('themeBtn').textContent=th.tone==='light'?'🌙':'☀️';const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=th.tc;
+ const sb=document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]');if(sb)sb.content=th.tone==='light'?'default':'black-translucent';
+ immBar();renderLooks()}
+function toggleTheme(){applyTheme(document.documentElement.dataset.tone==='light'?'night':'day')}
+function pickTheme(t){if(THEMES[t].sup&&!SUP.ok){supNudge('Extra page colours are a thank-you for supporters ✦');return}applyTheme(t)}
+const MOODS={'':'Default',dawn:'🌅 Dawn',sunset:'🌇 Sunset',night:'🌙 Night'};
+function pickMood(m){if(m&&!SUP.ok){supNudge('Garden moods are a thank-you for supporters ✦');return}S.gmood=m;save();renderLooks()}
+const moodCls=()=>SUP.ok&&S.gmood?'gm-'+S.gmood:'';
+function renderLooks(){const t=document.documentElement.dataset.theme,tc=$('themeChips');
+ if(tc)tc.innerHTML=Object.keys(THEMES).map(v=>{const th=THEMES[v],lock=th.sup&&!SUP.ok;return`<button class="${t===v?'on':''}${lock?' lock':''}" onclick="pickTheme('${v}')">${th.l}${lock?' 🔒':''}</button>`}).join('');
+ const mc=$('moodChips'),cur=SUP.ok?(S.gmood||''):'';if(mc)mc.innerHTML=Object.keys(MOODS).map(v=>{const lock=v&&!SUP.ok;return`<button class="${cur===v?'on':''}${lock?' lock':''}" onclick="pickMood('${v}')">${MOODS[v]}${lock?' 🔒':''}</button>`}).join('');
+ const cls=moodCls();['gardenImg','galImg'].forEach(id=>{const im=$(id);if(im)im.className=cls})}
 
 /* ---------- Today card ---------- */
 function refreshToday(){if(!Q.length)return;renderMis();const due=dueKeys().length,nw=S.nw[TK()]||0,st=streak();
@@ -1199,13 +1282,15 @@ function renderJourney(){if(!Q.length)return;const st=stats(),p=st.pct,left=TOTA
  $('stepNext').textContent=step>=STEPS?'Allahumma barik':`${fmt(Math.ceil((step+1)*TOTAL/STEPS)-st.done)} more ayahs to rise to the next step`;
  $('tStreak').textContent=st.streak;$('tToday').textContent=st.today;$('tJuz').textContent=st.juz;$('tSur').textContent=st.sur;
  renderHeat();
- $('badges').innerHTML=BADGES.map((b,i)=>{const got=S.bd[i]||b.ok(st);return`<button class="badge${got?' got':''}" onclick="toast('${got?'✦ Earned: ':'🔒 '}${b.desc}')"><img src="${b.img}" alt=""><span>${b.name}</span></button>`}).join('');
+ $('badges').innerHTML=BADGES.map((b,i)=>{const got=S.bd[i]||b.ok(st);return`<button class="badge${got?' got':''}" onclick="toast('${got?'✦ Earned: ':'🔒 '}${b.desc}')"><img src="${b.img}" alt=""><span>${b.name}</span></button>`}).join('')
+  +(SUP.ok?`<button class="badge got" onclick="toast('✦ Supporter of Hifdh. Jazakallahu khayran')"><img src="icon.png" alt="" style="border-radius:22%"><span>Supporter</span></button>`:'');
+ renderInsights();renderLooks();
  $('sgrid').innerHTML=Q.map(s=>{const pc=Math.round(st.sd[s.n]/s.a.length*100);return`<button class="${pc===100?'full':''}" style="background:linear-gradient(to top,rgba(232,198,110,.9) ${pc}%,rgba(255,255,255,.05) ${pc}%)" onclick="practiseSurah(${s.n})" title="${s.name} ${pc}%">${s.n}</button>`}).join('')}
 let galI=0,galMax=0,galX=null;
 function openGarden(i){galMax=gardenStage(stats().pct);
  if(i>galMax){toast(`🔒 Unlocks at ${GARDEN[i].at}% · ${fmt(Math.ceil(GARDEN[i].at/100*TOTAL)-stats().done)} more ayahs`);return}
  galI=i;drawGarden();$('gal').classList.add('on')}
-function drawGarden(){const x=GARDEN[galI];$('galImg').src=`garden${galI+1}.png`;$('galT').textContent=x.name;
+function drawGarden(){const x=GARDEN[galI];$('galImg').src=`garden${galI+1}.png`;$('galImg').className=moodCls();$('galT').textContent=x.name;
  $('galS').textContent=(galI===galMax?'Your garden now · ':'')+(x.at?`Unlocked at ${x.at}%`:'Your first garden');
  $('galPrev').disabled=galI===0;$('galNext').disabled=galI>=galMax;
  $('galDots').innerHTML=GARDEN.map((_,i)=>i<=galMax?`<i class="${i===galI?'on':''}"></i>`:'').join('')}
@@ -1250,7 +1335,7 @@ async function importData(f){if(!f)return;
  catch(e){toast('That file is not a Hifdh backup')}
  $('impFile').value=''}
 async function resetAll(){if(!confirm('Reset ALL progress and recordings on this phone?'))return;if(!confirm('Are you sure? This cannot be undone.'))return;
- const g=S.goal;localStorage.removeItem(KEY);S=loadS();S.goal=g;save();try{await clearRecs()}catch(e){}refreshAll();toast('Progress reset. A fresh start, bismillah ✦')}
+ const g=S.goal,sup=S.sup;localStorage.removeItem(KEY);S=loadS();S.goal=g;if(sup)S.sup=sup;save();  /* starting over keeps a supporter code */try{await clearRecs()}catch(e){}refreshAll();toast('Progress reset. A fresh start, bismillah ✦')}
 
 /* ---------- feedback & updates ---------- */
 function setupFeedback(){
@@ -1268,9 +1353,10 @@ async function shareApp(){const url=appUrl(),text='Hifdh: a free app to help you
 
 /* ---------- mistakes: what you missed, what you said, your voice ---------- */
 /* S.mis: [{id,k,t,m,x:[missed word indexes],s:'words heard',v:1 if your voice was kept, mk:1 if you marked it yourself}] */
-const misList=()=>(S.mis||[]).slice().reverse();
+const FREE_MIS=20;
+const misList=()=>{const L=(S.mis||[]).slice().reverse();return SUP.ok?L:L.slice(0,FREE_MIS)};  /* free: your latest 20; supporters: all */
 function misAdd(o){const r=Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),m:mode==='revise'?'revise':'learn',x:[],s:'',v:0},o);
- (S.mis=S.mis||[]).push(r);if(S.mis.length>200){S.mis.splice(0,S.mis.length-200).forEach(g=>{if(g.v)delRec('mis:'+g.id).catch(()=>{})})}save();renderMis();return r}
+ (S.mis=S.mis||[]).push(r);if(S.mis.length>500){S.mis.splice(0,S.mis.length-500).forEach(g=>{if(g.v)delRec('mis:'+g.id).catch(()=>{})})}save();renderMis();return r}
 /* an attempt at an ayah ended: keep it if words were missed (all: the attempt was finished or abandoned, so every unheard word counts) */
 function misLog(p,all){if(!p||p.logged||!p.k||!Q.length)return null;p.logged=true;
  const[s,a]=p.k.split(':').map(Number),W=wordsOf(s,a).map(w=>w.n),cm=p.cm||[];let got=0;W.forEach((w,i)=>{if(w&&cm[i])got++});if(got<3)return null;
@@ -1284,9 +1370,10 @@ function misAge(t){const d=dayNum(new Date(t)),n=today();return d===n?'today':d=
 const misWhat=r=>r.mk?'marked to practise':`${r.x.length} word${r.x.length>1?'s':''} missed`;
 function renderMis(){const el=$('misList');if(!el||!Q.length)return;const L=misList();
  $('misSub').textContent=L.length?`${L.length} saved. Tap one to compare what you said with what is written, and listen again.`:'When you recite and miss words, the ayah is saved here so you can compare what you said with what is written, and listen again.';
+ const all=(S.mis||[]).length,more=!SUP.ok&&all>FREE_MIS?`<p class="sub" style="margin:8px 0 0">Showing your latest ${FREE_MIS} of ${all}. <a href="#" onclick="openSupport();return false">Supporters keep their full history ✦</a></p>`:'';
  el.innerHTML=L.slice(0,5).map((r,i)=>{const[s,a]=r.k.split(':').map(Number),W=wordsOf(s,a),w=r.x.slice(0,2).map(j=>W[j]?W[j].d:'').join(' ');
   return`<button class="mrow" onclick="openMis(${i})"><span class="mi"><b>${esc(Q[s-1].name)} ${r.k}</b><span>${misWhat(r)} · ${misAge(r.t)}${r.v?' · 🎧':''}</span></span><span class="ma">${esc(w)}</span></button>`}).join('')
-  +(L.length>5?`<button class="soft mmore" onclick="openMis(0)">See all ${L.length}</button>`:'');
+  +(L.length>5?`<button class="soft mmore" onclick="openMis(0)">See all ${L.length}</button>`:'')+more;
  const kv=$('keepVoice');if(kv)kv.checked=!!S.keepVoice}
 let misI=0;const misCur=()=>misList()[misI];
 function openMis(i){if(!Q.length)return;closeWs();misI=i;drawMis();$('mrev').classList.add('on');document.body.classList.add('mrOn')}
@@ -1302,7 +1389,8 @@ function drawMis(){const L=misList(),r=L[misI];if(!r){closeMis();return}const[s,
 function misStep(d){const n=misI+d;if(n<0||n>=misList().length)return;misI=n;drawMis()}
 function misDone(){const r=misCur();if(!r)return;S.mis=S.mis.filter(x=>x!==r);if(r.v)delRec('mis:'+r.id).catch(()=>{});save();renderMis();
  const n=misList().length;if(!n){closeMis();toast('All reviewed ✦');return}misI=Math.min(misI,n-1);drawMis()}
-function misPractise(){const r=misCur();if(!r)return;closeMis();tab('today');if(mode==='listen')setMode('learn');const[s,a]=r.k.split(':').map(Number);
+function misPractise(){const r=misCur();if(!r)return;closeMis();goPractise(r.k)}
+function goPractise(k){tab('today');if(mode==='listen')setMode('learn');const[s,a]=k.split(':').map(Number);
  if(mode==='revise')reviseGoTo(s,a);else selectAyah(s,a);setTimeout(()=>$('practice').scrollIntoView({behavior:'smooth',block:'start'}),60)}
 function misPlay(w){const r=misCur();if(!r)return;
  if(w==='reciter'){startPlayer('reciter',r.k,true);return}
@@ -1321,10 +1409,83 @@ function voiceSeg(){if(!vrec.st||vrec.mr)return;try{const r=new MediaRecorder(vr
 function voiceCut(rec){const r=vrec.mr;vrec.mr=null;
  if(r&&r.state!=='inactive'){r.onstop=()=>{const b=new Blob(r._ch,{type:r.mimeType||vrec.type||'audio/mp4'});if(b.size<1500)return;if(rec)saveClip(rec,b);else vrec.pend={k:r._k,b,t:Date.now()}};try{r.stop()}catch(e){}}
  if(wantMic&&vrec.st)voiceSeg()}
-function saveClip(rec,b){putRec('mis:'+rec.id,b).then(()=>{rec.v=1;const w=(S.mis||[]).filter(x=>x.v);if(w.length>30)w.slice(0,w.length-30).forEach(x=>{x.v=0;delRec('mis:'+x.id).catch(()=>{})});save();renderMis()}).catch(()=>{})}
+function saveClip(rec,b){putRec('mis:'+rec.id,b).then(()=>{rec.v=1;const w=(S.mis||[]).filter(x=>x.v),cap=SUP.ok?100:FREE_MIS;if(w.length>cap)w.slice(0,w.length-cap).forEach(x=>{x.v=0;delRec('mis:'+x.id).catch(()=>{})});save();renderMis()}).catch(()=>{})}
 function voiceClose(){voiceCut(prog&&prog.rec);if(vrec.st){vrec.st.getTracks().forEach(t=>t.stop());vrec.st=null}}
 function voiceFail(){voiceClose();if(S.keepVoice){S.keepVoice=false;save();renderMis();toast('This phone cannot keep your voice while checking it, so that option is off.')}}
 function setKeepVoice(on){S.keepVoice=!!on&&voiceOK();save();if(on&&!S.keepVoice)toast('Recording is not supported on this browser');if(S.keepVoice&&wantMic)voiceOpen();if(!S.keepVoice)voiceClose();renderMis()}
+
+/* ---------- keep the screen on while Hifdh is open (released by the system when you leave the app) ---------- */
+let wake=null,waking=false;
+async function keepAwake(){if(S.awake===false||!('wakeLock' in navigator)||document.hidden||wake||waking)return;waking=true;
+ try{wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}catch(e){wake=null}waking=false}
+function letSleep(){const w=wake;wake=null;if(w)w.release().catch(()=>{})}
+function setAwake(on){S.awake=!!on;save();if(on)keepAwake();else letSleep();awakeUI()}
+function awakeUI(){const b=$('awakeBox');if(b)b.checked=S.awake!==false;const no=$('awakeNo');if(no)no.classList.toggle('hidden','wakeLock' in navigator)}
+document.addEventListener('pointerdown',()=>{if(!wake)keepAwake()},{passive:true});  /* some browsers only allow it after a tap */
+
+/* ---------- supporters: signed codes checked on the phone (no server) ---------- */
+/* code = HIFDH- + base64url( [1, type 1 supporter / 2 gift, expiry day (4 bytes), nonce (2 bytes)] + ECDSA P-256 signature ) */
+let SUP={ok:false,t:0,x:0,ended:false};
+function b64u(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+async function checkCode(code){try{const m=String(code||'').replace(/\s+/g,'').match(/^HIFDH-([A-Za-z0-9_-]{90,100})$/i);if(!m||!window.crypto||!crypto.subtle)return null;
+ const u=b64u(m[1]);if(u.length!==72||u[0]!==1||(u[1]!==1&&u[1]!==2))return null;
+ const key=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:SETTINGS.supKey.x,y:SETTINGS.supKey.y,ext:true},{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+ if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,u.slice(8),u.slice(0,8)))return null;
+ return{t:u[1],x:((u[2]<<24)|(u[3]<<16)|(u[4]<<8)|u[5])>>>0}}catch(e){return null}}
+async function loadSup(){const c=S.sup&&S.sup.c,r=c?await checkCode(c):null,was=SUP.ok;
+ SUP=r&&r.x>=today()?{ok:true,t:r.t,x:r.x,ended:false}:{ok:false,t:0,x:r?r.x:0,ended:!!r};supKnown=true;
+ let want=document.documentElement.dataset.theme;try{want=localStorage.getItem('hifdh-theme')||want}catch(e){}applyTheme(want);
+ supUI();renderMis();if(Q.length&&$('journey').classList.contains('on'))renderJourney();if(was!==SUP.ok&&Q.length)markGrids()}
+const dayDate=n=>new Date(n*864e5).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+function supUI(){const link=(SETTINGS.supportLink||'').trim(),free=(SETTINGS.freeCodeLink||'').trim()||(SETTINGS.suggestionsLink||'').trim();
+ $('supLink').classList.toggle('hidden',!link);if(link)$('supLink').href=link;$('supSoon').classList.toggle('hidden',!!link);
+ $('supFree').classList.toggle('hidden',!free);if(free)$('supFree').href=free;
+ $('supSt').textContent=SUP.ok?(SUP.t===2?`✦ Extras unlocked until ${dayDate(SUP.x)}, a gift. May Allah reward you both.`:`✦ Jazakallahu khayran for supporting Hifdh. Extras unlocked until ${dayDate(SUP.x)}.`)
+  :SUP.ended?`Your supporter code ended on ${dayDate(SUP.x)}. Thank you for your support! Enter a new code to keep the extras.`:''}
+async function applyCode(){const v=$('supIn').value.replace(/\s+/g,'');if(!v)return;const r=await checkCode(v);
+ if(!r){toast('That code is not valid. Check you copied all of it.');return}
+ if(r.x<today()){toast('That code has ended. Ask for a new one.');return}
+ S.sup={c:v,t:Date.now()};save();$('supIn').value='';await loadSup();celebrate(['Jazakallahu khayran 🤍',r.t===2?'Your free supporter extras are unlocked.':'Your supporter extras are unlocked. May Allah reward you.'])}
+function openSupport(){tab('feedback');setTimeout(()=>$('supCard').scrollIntoView({behavior:'smooth',block:'start'}),60)}
+function supNudge(msg){toast(msg);setTimeout(openSupport,1200)}
+/* ---------- progress insights (supporters) ---------- */
+function sumDays(o,from,to){let n=0;for(let d=from;d<=to;d++)n+=+(o[dayKey(d)]||0);return n}
+function countDays(from,to){let n=0;for(let d=from;d<=to;d++)if(S.days[dayKey(d)])n++;return n}
+function misIn(from,to){return(S.mis||[]).filter(r=>{const d=dayNum(new Date(r.t));return d>=from&&d<=to}).length}
+function weakAyahs(){const m={};(S.mis||[]).forEach(r=>{const o=m[r.k]||(m[r.k]={k:r.k,n:0,t:0});o.n++;o.t=Math.max(o.t,r.t)});
+ return Object.values(m).sort((a,b)=>b.n-a.n||b.t-a.t).slice(0,5)}
+function forecast(){const t=today(),f=[0,0,0,0,0,0,0];for(const k in S.rv){if(S.lv[k]!==3)continue;const d=S.rv[k]-t;if(d<=0)f[0]++;else if(d<7)f[d]++}return f}
+function milestones(){const st=stats(),out=[];if(st.done===TOTAL)out.push({v:'all',l:'The whole Quran'});
+ for(let j=1;j<=30;j++)if(JT[j]&&st.jd[j]===JT[j])out.push({v:'j'+j,l:'Juz '+j});
+ Q.forEach(x=>{if(st.sd[x.n]===x.a.length)out.push({v:'s'+x.n,l:'Surah '+x.name})});return out}
+function renderInsights(){const el=$('insBody');if(!el||!Q.length)return;
+ if(!SUP.ok){el.innerHTML=`<p class="sub">See your week at a glance, your weakest ayahs, what is due in the next 7 days, and share milestone cards.</p><div class="insLock"><div class="insBlur"><div class="itiles"><div class="itile"><b>12</b><span>new ayahs</span></div><div class="itile"><b>40</b><span>revisions</span></div><div class="itile"><b>6</b><span>days practised</span></div><div class="itile"><b>3</b><span>mistakes</span></div></div></div><button class="gold" onclick="openSupport()">Unlock as a supporter ✦</button></div>`;return}
+ const t=today(),a=t-6,b=t,pa=t-13,pb=t-7,tile=(n,p,l)=>{const d=n-p;return`<div class="itile"><b>${fmt(n)}</b><span>${l}</span>${d?`<i class="${(l==='mistakes saved'?d<0:d>0)?'up':'dn'}">${d>0?'▲':'▼'} ${Math.abs(d)}</i>`:''}</div>`};
+ const W=weakAyahs(),F=forecast(),mx=Math.max(1,...F),M=milestones();
+ el.innerHTML=`<p class="sub" style="margin-bottom:8px">Your last 7 days, compared with the week before</p><div class="itiles">${tile(sumDays(S.nw,a,b),sumDays(S.nw,pa,pb),'new ayahs')}${tile(sumDays(S.rvd,a,b),sumDays(S.rvd,pa,pb),'revisions')}${tile(countDays(a,b),countDays(pa,pb),'days practised')}${tile(misIn(a,b),misIn(pa,pb),'mistakes saved')}</div>
+  <h3>Weakest ayahs</h3>${W.length?W.map(w=>{const[s1]=w.k.split(':').map(Number);return`<div class="wrow"><div><b>${esc(Q[s1-1].name)} ${w.k}</b><span>${w.n} mistake${w.n>1?'s':''} · last ${misAge(w.t)}</span></div><button class="soft" onclick="goPractise('${w.k}')">Practise</button></div>`}).join(''):'<p class="sub">No weak ayahs yet. Keep reciting ✦</p>'}
+  <h3>Due in the next 7 days</h3><div class="fc">${F.map((n,i)=>`<div><b>${n}</b><i style="height:${Math.round(n/mx*80)}%"></i>${i?new Date((t+i)*864e5).toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'}):'Today'}</div>`).join('')}</div>
+  <h3>Milestone cards</h3>${M.length?`<div class="msRow"><select id="msSel" aria-label="Milestone">${M.map(m=>`<option value="${m.v}">${esc(m.l)}</option>`).join('')}</select><button class="soft" onclick="makeCard()">Create card</button></div><p class="sub" style="margin:8px 0 0">A picture to share and remember. A personal milestone, not an ijazah.</p>`:'<p class="sub">Finish a surah to create your first milestone card.</p>'}`}
+async function makeCard(){if(!SUP.ok)return;const v=$('msSel').value,m=milestones().find(x=>x.v===v);if(!m)return;
+ let name=S.name||'';const n=prompt('Name to show on the card',name);if(n===null)return;name=n.trim().slice(0,40);S.name=name;save();
+ let ar='';if(v==='all')ar='القرآن الكريم';else if(v[0]==='j')ar='الجزء '+arNum(v.slice(1));else ar=Q[+v.slice(1)-1].ar;
+ try{await Promise.all([document.fonts.load('700 90px "Cormorant Garamond"'),document.fonts.load('80px Amiri')])}catch(e){}
+ const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),gold='#e8c66e';
+ const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0c1a3c');bg.addColorStop(1,'#050b1c');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ g.strokeStyle=gold;g.lineWidth=6;g.strokeRect(40,40,W-80,H-80);g.lineWidth=2;g.strokeRect(62,62,W-124,H-124);
+ g.textAlign='center';g.fillStyle=gold;g.font='80px Amiri';g.fillText('الحمد لله',W/2,250);
+ g.fillStyle='#a7b1c8';g.font='600 34px "Cormorant Garamond"';g.fillText('A HIFDH MILESTONE',W/2,330);
+ g.fillStyle='#f4eedc';g.font='700 84px "Cormorant Garamond"';g.fillText(name||'In shaa Allah',W/2,500,W-200);
+ g.fillStyle='#a7b1c8';g.font='italic 44px "Cormorant Garamond"';g.fillText('has memorised',W/2,590);
+ g.fillStyle=gold;g.font='700 72px "Cormorant Garamond"';g.fillText(m.l,W/2,700,W-200);g.font='76px Amiri';g.fillText(ar,W/2,810,W-200);
+ let hij='';try{hij=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(new Date())}catch(e){}
+ g.fillStyle='#f4eedc';g.font='36px "Cormorant Garamond"';g.fillText(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+(hij?' · '+hij:''),W/2,930,W-160);
+ g.fillStyle=gold;g.font='54px Amiri';g.fillText('رَبَّنَا تَقَبَّلْ مِنَّا',W/2,1060);g.fillStyle='#a7b1c8';g.font='italic 32px "Cormorant Garamond"';g.fillText('Our Lord, accept this from us',W/2,1110);
+ g.font='28px "Cormorant Garamond"';g.fillText('Hifdh · a personal milestone, not an ijazah',W/2,1230);
+ const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob){toast('Could not create the card');return}
+ const file=new File([blob],'hifdh-milestone.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Hifdh milestone'})}catch(e){}}
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove()}}
 
 /* ---------- app updates: spot a newer copy on the website and offer to load it ---------- */
 const APP_URL=location.origin+location.pathname,updTried=new URLSearchParams(location.search).get('u');
@@ -1364,17 +1525,17 @@ function tab(n){closeImm();closeWs();closeGo();document.querySelectorAll('.tab')
  ['today','journey','mine','feedback'].forEach(x=>$('n-'+x).classList.toggle('on',x===n));
  if(n!=='today'){micOff();stopRecording()}else requestAnimationFrame(fitLines);
  if(n==='journey')renderJourney();if(n==='mine')markGrids();if(n==='today')refreshToday();scrollTo(0,0)}
-function refreshAll(){refreshToday();setMode(mode==='revise'?'learn':mode);if($('journey').classList.contains('on'))renderJourney();if($('mine').classList.contains('on'))markGrids()}
+function refreshAll(){loadSup();refreshToday();setMode(mode==='revise'?'learn':mode);if($('journey').classList.contains('on'))renderJourney();if($('mine').classList.contains('on'))markGrids()}
 function initUI(){const opts=Q.map(s=>`<option value="${s.n}">${s.n}. ${s.name}</option>`).join('');$('sur').innerHTML=opts;$('rs').innerHTML=opts;rangeLimits();
  fillSettings();applyTheme(document.documentElement.dataset.theme);loadSurahFont();getPage(1).then(d=>{if(d)loadFont(1)});
  checkMilestones(false);setMode('learn');refreshToday()}
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){if(wantMic)micResume=true;micOff();stopRecording()}
- else{setDate();refreshToday();requestAnimationFrame(fitLines);checkUpdate();if(micResume){micResume=false;setTimeout(resumeMic,700)}}});
+ else{setDate();refreshToday();requestAnimationFrame(fitLines);checkUpdate();keepAwake();if(micResume){micResume=false;setTimeout(resumeMic,700)}}});
 /* back in the app after reciting: listen again, keeping the words already heard */
 function resumeMic(){if(document.hidden||wantMic||!Q.length||mode==='listen'||!$('today').classList.contains('on')||player.on)return;
  quick=0;heardAt=Date.now();micStart();if(wantMic)$('heard').textContent='Listening again… carry on reciting'}
-setDate();setupFeedback();
+setDate();setupFeedback();loadSup();awakeUI();keepAwake();
 applyTheme(document.documentElement.dataset.theme);
 load().catch(e=>{console.error(e);setMushafMsg('<div><b style="color:var(--gold)">Could not load the Quran</b><br>Please connect to the internet the first time, then <a href="" style="color:var(--gold)">tap here to try again</a>.</div>')});
 if(updTried&&updTried===BOOT)setTimeout(()=>toast(`Updated to Version ${SETTINGS.version} ✦`),900);
