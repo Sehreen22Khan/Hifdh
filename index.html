@@ -394,9 +394,13 @@ img.gm-sunset{filter:sepia(.5) saturate(1.6) hue-rotate(-15deg) brightness(.93)}
 img.gm-night{filter:sepia(1) hue-rotate(185deg) saturate(1.5) brightness(.55)}
 /* ---- tablets / iPad ---- */
 #practice .mushaf{margin-left:auto;margin-right:auto}
+.spread{display:flex;flex-direction:row-reverse;gap:8px;align-items:stretch} /* two pages: odd page on the right, as in a printed mushaf */
+.spread>.mpage{flex:1 1 0;min-width:0}
+.spread>.mpage:first-child{border-top-left-radius:5px;border-bottom-left-radius:5px;box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5px rgba(201,162,74,.5),inset 16px 0 16px -14px rgba(0,0,0,.14),0 8px 24px rgba(0,0,0,.25)}
+.spread>.mpage:last-child{border-top-right-radius:5px;border-bottom-right-radius:5px;box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5px rgba(201,162,74,.5),inset -16px 0 16px -14px rgba(0,0,0,.14),0 8px 24px rgba(0,0,0,.25)}
 @media (min-width:700px){main{max-width:760px}}
 @media (min-width:1000px){
- main{max-width:1180px}
+ main{max-width:1400px}
  #journey,#mine,#feedback,#today>.top,#today>.dua,#today>.card:not(#practice){max-width:760px;margin-left:auto;margin-right:auto}
  #practice{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:repeat(9,auto) 1fr auto;column-gap:24px;align-items:start}
  #practice>*{grid-column:2}
@@ -530,6 +534,7 @@ body.playing main{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)}
  <div class="card"><h2>Look &amp; sound</h2>
   <p class="sub">Page colour</p><div class="chips" id="themeChips"></div>
   <p class="sub" style="margin:16px 0 8px">Garden mood</p><div class="chips" id="moodChips"></div>
+  <label class="tog"><input type="checkbox" id="spreadBox" onchange="setSpread(this.checked)"><span>📖 Two pages side by side in landscape (iPad)</span></label>
   <label class="tog"><input type="checkbox" id="awakeBox" onchange="setAwake(this.checked)"><span>☀️ Keep the screen on while Hifdh is open</span></label>
   <p class="sub hidden" id="awakeNo" style="margin:6px 0 0">This browser cannot keep the screen on. You can set Auto-Lock to Never in Settings › Display &amp; Brightness while you memorise.</p>
   <p class="sub" style="margin:16px 0 8px">Reciter</p><select id="recSel2" onchange="setReciter(this.value)" aria-label="Reciter"></select>
@@ -647,7 +652,7 @@ body.playing main{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)}
 <script id="app">
 /* ========== SETTINGS: edit these links. Leave one as '' to hide its card. ========== */
 const SETTINGS={
- version:'3.5',
+ version:'3.6',
  communityLink:'https://chat.whatsapp.com/INKnnJ0rrD9AliIeyFUOsa',
  suggestionsLink:'https://chat.whatsapp.com/FeCkj8STUZkHilwuN1XAhy?s=cl&p=i&iam=2',
  appLink:'', /* leave blank to share this site's own address */
@@ -805,19 +810,28 @@ const headHTML=s=>`<div class="sh">${snOK?`<span class="shn">surah</span><span c
 const BISM='بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
 function bismHTML(){const p1=pageMem[1];if(p1&&fontOK[1]){const g=p1.filter(w=>w.k==='1:1'&&!w.e).map(w=>w.c).join(' ');if(g)return`<span style="font-family:qcf1">${g}</span>`}return BISM}
 
+/* two pages side by side, like an open mushaf (odd page on the right), in landscape when both fit at a readable size:
+   17px text or more, or the same size one page would have (a page limited by the screen's height is no bigger on its own) */
+let spreadOn=false;
+function spreadMode(){if(S.spread===false||innerWidth<=innerHeight||innerWidth<900)return false;
+ let aw,ah;if(immOn){aw=innerWidth-8;ah=innerHeight-12}
+ else{if(innerWidth<1000)return false;aw=parseFloat(getComputedStyle($('practice')).gridTemplateColumns)||Math.min(innerWidth,1400)-434;ah=innerHeight-160}
+ const fh=(ah-80)/30.75,one=Math.min(fh,44,(aw-20)*0.985/17.4),two=Math.min(fh,((aw-8)/2-20)*0.985/17.4);  /* 15 lines x 2.05em + header/footer; widest line = 17.4em */
+ return two>=15&&(two>=17||two>=one-0.3)}
+const onScreen=p=>p===shownPage||(spreadOn&&p===shownPage+1);
 async function renderPage(p,force){
  if(!Q.length)return;p=Math.max(1,Math.min(604,p||1));if(!PG[p])p=1;
- const tok=++renderTok;const same=shownPage===p;shownPage=p;updPageLbl();
- const mem=pageMem[p];
- if(mem&&fontOK[p]){drawLines(p,mem,true)}
+ const sp=spreadMode(),a=sp&&p%2===0?p-1:p,pages=sp?[a,a+1].filter(x=>x<=604&&PG[x]):[a];
+ const tok=++renderTok,same=shownPage===a&&spreadOn===sp;shownPage=a;spreadOn=sp;updPageLbl();
+ if(pages.every(x=>pageMem[x]&&fontOK[x]))drawPages(pages,pages.map(x=>pageMem[x]),pages.map(()=>true));
  else{
-  if(!same||force||!$('mushaf').querySelector(`.mpage[data-p="${p}"]`))drawFlow(p);
-  const data=await getPage(p);if(tok!==renderTok)return;
-  if(data){const ok=await loadFont(p);if(tok!==renderTok)return;drawLines(p,data,ok)}
+  if(!same||force||!$('mushaf').querySelector(`.mpage[data-p="${a}"]`)){const rd=pages.map(x=>pageMem[x]&&fontOK[x]?pageMem[x]:null);drawPages(pages,rd,rd.map(Boolean))}
+  const data=await Promise.all(pages.map(getPage));if(tok!==renderTok)return;
+  if(data.some(Boolean)){const oks=await Promise.all(pages.map((x,i)=>data[i]?loadFont(x):false));if(tok!==renderTok)return;drawPages(pages,data,oks)}
  }
- preloadNear(p)}
-function preloadNear(p){[p+1,p-1].forEach(n=>{if(n>=1&&n<=604&&!(pageMem[n]&&fontOK[n]))getPage(n).then(d=>{if(d)loadFont(n)})})}
-function drawLines(p,w,qcf){
+ preloadNear(a)}
+function preloadNear(p){(spreadOn?[p+2,p+3,p-2,p-1]:[p+1,p-1]).forEach(n=>{if(n>=1&&n<=604&&!(pageMem[n]&&fontOK[n]))getPage(n).then(d=>{if(d)loadFont(n)})})}
+function linesHTML(p,w,qcf){
  const lines={};let maxL=0;w.forEach(x=>{(lines[x.l]=lines[x.l]||[]).push(x);if(x.l>maxL)maxL=x.l});
  const L=p<=2?maxL:Math.max(15,maxL),rows=[];
  for(let i=1;i<=L;){
@@ -833,16 +847,18 @@ function drawLines(p,w,qcf){
   if(r.t==='b')return`<div class="mh bs">${bismHTML()}</div>`;
   if(r.t==='x')return'<div class="mh"></div>';
   return'<div class="ml">'+r.w.map(x=>x.e?`<span class="me" data-k="${x.k}">${qcf?x.c:'﴿'+arNum(x.k.split(':')[1])+'﴾'}</span>`:`<span class="mw" data-k="${x.k}" data-t="${esc(x.t)}">${qcf?x.c:esc(x.t)}</span>`).join('')+'</div>'}).join('');
- mount(p,`<div class="mlines${qcf?'':' uni'}" style="--qf:${qcf?'qcf'+p:'UthmanicHafs'}">${html}</div>`,'lines')}
-function drawFlow(p){
+ return`<div class="mlines${qcf?'':' uni'}" style="--qf:${qcf?'qcf'+p:'UthmanicHafs'}">${html}</div>`}
+function flowHTML(p){
  let h='';for(const idx of PG[p]){const x=ALL[idx];
   if(x.a===1){h+=headHTML(x.s);if(x.s!==1&&x.s!==9)h+=`<div class="bsf">${BISM}</div>`}
   h+=wordsOf(x.s,x.a).map(w=>`<span class="mw" data-k="${x.k}">${w.d}</span>`).join(' ')+` <span class="me" data-k="${x.k}">﴿${arNum(x.a)}﴾</span> `}
- mount(p,`<div class="mflow">${h}</div>`,'flow')}
-function mount(p,inner,kind){
- const f=ALL[PG[p][0]];
- $('mushaf').innerHTML=`<div class="mpage ${kind}" data-p="${p}"><div class="mhead"><span>${esc(Q[f.s-1].ar)}</span><span>الجزء ${arNum(f.j)}</span></div>${inner}<div class="mfoot">${arNum(p)}</div></div>`;
- indexWords();if(kind==='lines')fitLines();if(wsCur&&wsCur.p!==p)closeWs();paint();immBar()}
+ return`<div class="mflow">${h}</div>`}
+/* page data -> 15-line page; no data yet -> flowing text (shown while the page loads, or if it cannot load) */
+function drawPages(pages,data,oks){
+ const parts=pages.map((p,i)=>{const d=data&&data[i],kind=d?'lines':'flow',inner=d?linesHTML(p,d,!!(oks&&oks[i])):flowHTML(p),f=ALL[PG[p][0]];
+  return`<div class="mpage ${kind}" data-p="${p}"><div class="mhead"><span>${esc(Q[f.s-1].ar)}</span><span>الجزء ${arNum(f.j)}</span></div>${inner}<div class="mfoot">${arNum(p)}</div></div>`});
+ $('mushaf').innerHTML=parts.length>1?`<div class="spread">${parts.join('')}</div>`:parts[0];
+ indexWords();if($('mushaf').querySelector('.mlines'))fitLines();if(wsCur&&!onScreen(wsCur.p))closeWs();paint();immBar()}
 function indexWords(){PW={};$('mushaf').querySelectorAll('.mw,.me').forEach(el=>{const k=el.dataset.k,o=PW[k]||(PW[k]={w:[],n:[],e:[]});
  if(el.classList.contains('me'))o.e.push(el);else{el.dataset.i=o.w.length;o.w.push(el);o.n.push(norm(el.dataset.t||el.textContent))}})}
 function mapFor(k){const o=PW[k];if(!o)return null;if(o.map)return o.map;
@@ -850,26 +866,29 @@ function mapFor(k){const o=PW[k];if(!o)return null;if(o.map)return o.map;
  if(o.n.length===full.length)o.w.forEach((el,i)=>map[i]=el);
  else{let f=0,first=true;o.n.forEach((n,pi)=>{if(!n)return;const lim=first?full.length:Math.min(full.length,f+3);for(let q=f;q<lim;q++)if(sim(full[q],n)){map[q]=o.w[pi];f=q+1;first=false;return}})}
  o.map=map;o.inv=new Map();map.forEach((el,i)=>{if(el)o.inv.set(el,i)});return map}
-function fitLines(){const mz=$('mushaf'),box=mz.querySelector('.mlines');if(!box)return;
- mz.style.width='';box.style.removeProperty('--lh');
- const W=box.clientWidth;if(!W)return;
- const ls=[...box.querySelectorAll('.ml')],cen=shownPage<=2,k=cen?0.94:0.985;box.style.fontSize='20px';ls.forEach(l=>l.classList.toggle('c',cen));box.classList.add('measure');
- const ws=ls.map(l=>l.getBoundingClientRect().width);box.classList.remove('measure');
- const M=Math.max(1,...ws),fw=Math.max(10,Math.min(44,20*W*k/M));let fs=fw;box.style.fontSize=fs+'px';
- const mp=mz.querySelector('.mpage'),rows=box.children.length||15,fixed=mp.offsetHeight-box.offsetHeight;let aW=0;
+function fitLines(){const mz=$('mushaf'),boxes=[...mz.querySelectorAll('.mlines')];if(!boxes.length)return;
+ mz.style.width='';boxes.forEach(b=>b.style.removeProperty('--lh'));
+ const W=boxes[0].clientWidth;if(!W)return;
+ const cen=shownPage<=2,k=cen?0.94:0.985,all=[];
+ boxes.forEach(b=>{b.style.fontSize='20px';const ls=[...b.querySelectorAll('.ml')];ls.forEach(l=>l.classList.toggle('c',cen));b.classList.add('measure');ls.forEach(l=>all.push([l,l.getBoundingClientRect().width]));b.classList.remove('measure')});
+ const M=Math.max(1,...all.map(x=>x[1])),fw=Math.max(10,Math.min(44,20*W*k/M)),setFs=v=>boxes.forEach(b=>b.style.fontSize=v+'px');let fs=fw;setFs(fs);
+ const mp=boxes[0].closest('.mpage'),rows=Math.max(...boxes.map(b=>b.children.length||15)),fixed=mp.offsetHeight-boxes[0].offsetHeight,n=mz.querySelectorAll('.mpage').length;let aW=0;
  if(immOn){/* full screen. When a whole page is readable on screen (phones upright, tablets either way): fit the page to the screen, lines spread like a printed mushaf.
              Phones on their side (too short for a readable whole page): size by width, up to 30px, and scroll down. */
   const pg=$('imPage'),cs=getComputedStyle(pg),aH=pg.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);aW=pg.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
   const room=aH-fixed,fh=room/(rows*2.05);
-  if(room>0&&(fh>=fw*0.7||fh>=17)){fs=Math.max(10,Math.min(fw,fh));box.style.fontSize=fs+'px';box.style.setProperty('--lh',Math.max(fs*2.05,Math.min(room/rows,fs*2.7))+'px')}
-  else{fs=Math.min(fw,30);box.style.fontSize=fs+'px'}}
+  if(room>0&&(fh>=fw*0.7||fh>=17)){fs=Math.max(10,Math.min(fw,fh));setFs(fs);const lh=Math.max(fs*2.05,Math.min(room/rows,fs*2.7))+'px';boxes.forEach(b=>b.style.setProperty('--lh',lh))}
+  else{fs=Math.min(fw,30);setFs(fs)}}
  else if(innerWidth>=700){/* tablets (iPad): keep the whole page on screen */
   aW=mz.parentElement.clientWidth;const room=innerHeight-(document.body.classList.contains('playing')?230:160)-fixed,fh=room/(rows*2.05);
-  if(fh>=12&&fh<fs){fs=fh;box.style.fontSize=fs+'px'}}
- if(aW&&fs<fw-0.5)mz.style.width=Math.min(aW,(M*fs/20)/k+(mp.offsetWidth-box.clientWidth)+2)+'px';
- ls.forEach((l,i)=>l.classList.toggle('c',cen||ws[i]<M*0.8))}
-let fitT=null;addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(fitLines,150)});
-addEventListener('orientationchange',()=>{clearTimeout(fitT);fitT=setTimeout(fitLines,300)});
+  if(fh>=12&&fh<fs){fs=fh;setFs(fs)}}
+ if(aW&&fs<fw-0.5){const sp=mz.querySelector('.spread'),gap=sp?parseFloat(getComputedStyle(sp).columnGap)||0:0;
+  mz.style.width=Math.min(aW,n*((M*fs/20)/k+(mp.offsetWidth-boxes[0].clientWidth)+2)+(n-1)*gap)+'px'}
+ all.forEach(([l,w])=>l.classList.toggle('c',cen||w<M*0.8))}
+/* screen size changed (rotation, full screen, split view): switch between one and two pages if needed, then refit */
+function relayout(){if(!Q.length||!shownPage)return;if(spreadMode()!==spreadOn){const pc=pageOf(cur.s,cur.a);renderPage(onScreen(pc)?pc:shownPage,true)}else fitLines()}
+let fitT=null;addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(relayout,150)});
+addEventListener('orientationchange',()=>{clearTimeout(fitT);fitT=setTimeout(relayout,300)});
 
 function paint(){
  const ck=curK(),co=ord(ck),m=prog.k===ck?prog.cm:[],full=wordsOf(cur.s,cur.a).map(w=>w.n);
@@ -896,8 +915,8 @@ function updInfo(){if(!Q.length)return;const s=Q[cur.s-1],k=curK(),l=S.lv[k]||0;
  $('lvl').textContent=mode==='revise'?'Recite from memory, or start any other ayah and it will jump there. Tap a hidden word to peek.':mode==='listen'?(S.rec[k]?'You have a recording of this ayah 🎧':'Tap any ayah on the page to select it.'):l===3?'Memorised ✦':l===0?'New ayah · recite it correctly 3 times':`Learning · ${3-l} more time${3-l>1?'s':''}`;
  $('eyeBtn').classList.toggle('on',hide);$('eyeL').textContent=hide?'Show':'Hide';updPageLbl();
  if(mode==='learn'&&S.last!==k){S.last=k;save()}}
-function updPageLbl(){const p=shownPage||pageOf(cur.s,cur.a),f=PG[p]&&ALL[PG[p][0]];$('pgLbl').innerHTML=`Page ${p}${f?`<span class="pj"> · Juz ${f.j}</span>`:''}`;immBar()}
-function showCur(){if(!Q.length)return;const p=pageOf(cur.s,cur.a);if(p!==shownPage)renderPage(p);else paint();updInfo()}
+function updPageLbl(){const p=shownPage||pageOf(cur.s,cur.a),f=PG[p]&&ALL[PG[p][0]],two=spreadOn&&PG[p+1];$('pgLbl').innerHTML=`${two?`Pages ${p}–${p+1}`:`Page ${p}`}${f?`<span class="pj"> · Juz ${f.j}</span>`:''}`;immBar()}
+function showCur(){if(!Q.length)return;const p=pageOf(cur.s,cur.a);if(!onScreen(p))renderPage(p);else paint();updInfo()}
 function selectAyah(s,a){cur={s,a};resetProg();peek.clear();
  if(player.on&&player.src&&mode==='listen'){startPlayer(player.src,curK(),player.single);return}
  if(player.on)stopPlayer();showCur()}
@@ -914,13 +933,13 @@ document.addEventListener('click',e=>{if(wsCur&&!e.target.closest('#wsheet,#mush
 /* ---------- word meanings ---------- */
 let wsCur=null;
 async function showWord(el){
- const k=el.dataset.k,i=+el.dataset.i,p=shownPage,[s,a]=k.split(':').map(Number),qcf=!!el.closest('.mlines')&&!el.closest('.uni');
+ const pe=el.closest('.mpage'),k=el.dataset.k,i=+el.dataset.i,p=pe?+pe.dataset.p:shownPage,[s,a]=k.split(':').map(Number),qcf=!!el.closest('.mlines')&&!el.closest('.uni');
  wsCur={k,i,p};paint();
  $('wsAr').innerHTML=qcf?`<span style="font-family:qcf${p}">${esc(el.textContent)}</span>`:esc(el.dataset.t||el.textContent);
  $('wsM').textContent='…';$('wsTr').textContent=`${Q[s-1].name} ${k}`;$('wsPlay').textContent=mode==='listen'?'▶ Play from this ayah':'🔊 Hear this ayah';$('wsheet').classList.add('on');
  let d=pageMem[p];if(!d||!d.length||!('m' in d[0]))d=await fetchPage(p);
  if(!wsCur||wsCur.k!==k||wsCur.i!==i||wsCur.p!==p)return;
- const w=d&&d.filter(x=>x.k===k&&!x.e)[i];
+ const ip=pe?[...pe.querySelectorAll(`.mw[data-k="${k}"]`)].indexOf(el):i,w=d&&d.filter(x=>x.k===k&&!x.e)[ip];  /* position within this page (an ayah can run across both pages) */
  if(w&&w.m){$('wsM').textContent=w.m;$('wsTr').innerHTML=(w.tr?`<i>${esc(w.tr)}</i> · `:'')+esc(`${Q[s-1].name} ${k}`);if(!qcf&&w.t)$('wsAr').textContent=w.t}
  else $('wsM').textContent=navigator.onLine===false?'Word meanings need the internet the first time you open a page.':'No meaning found for this word.'}
 function closeWs(){if(!wsCur&&!$('wsheet').classList.contains('on'))return;wsCur=null;$('wsheet').classList.remove('on');paint()}
@@ -931,20 +950,20 @@ function wsPlay(){if(!wsCur)return;const k=wsCur.k,[s,a]=k.split(':').map(Number
 let immOn=false,immT=null,immFs=false;
 function openImm(){if(!Q.length||immOn)return;immOn=true;closeWs();
  $('imPage').appendChild($('mushaf'));$('imm').classList.add('on');$('imm').setAttribute('aria-hidden','false');document.body.classList.add('immOn');
- immBar();immUI(true);requestAnimationFrame(fitLines);
+ immBar();immUI(true);requestAnimationFrame(relayout);
  try{const de=document.documentElement,sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(de.requestFullscreen&&!sa)de.requestFullscreen().then(()=>{immFs=true}).catch(()=>{})}catch(e){}}
 function closeImm(){if(!immOn)return;immOn=false;immFs=false;closeWs();clearTimeout(immT);
  $('practice').insertBefore($('mushaf'),$('pnav'));$('imm').classList.remove('on','bare');$('imm').setAttribute('aria-hidden','true');document.body.classList.remove('immOn');
- requestAnimationFrame(fitLines);try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch(e){}
+ requestAnimationFrame(relayout);try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch(e){}
  $('practice').scrollIntoView({block:'start'})}
 function immUI(show){if(!immOn)return;clearTimeout(immT);const im=$('imm');if(show===undefined)show=im.classList.contains('bare');im.classList.toggle('bare',!show);
  if(show&&!wantMic)immT=setTimeout(()=>{if(immOn&&!wantMic)im.classList.add('bare')},3500)}
 function immBar(){if(!immOn)return;const p=shownPage,f=PG[p]&&ALL[PG[p][0]];
- $('imTitle').textContent=f?Q[f.s-1].name:'';$('imSub').textContent=wantMic?($('heard').textContent||'Listening…'):`Page ${p}${f?' · Juz '+f.j:''}`;
+ $('imTitle').textContent=f?Q[f.s-1].name:'';$('imSub').textContent=wantMic?($('heard').textContent||'Listening…'):`${spreadOn&&PG[p+1]?`Pages ${p}–${p+1}`:`Page ${p}`}${f?' · Juz '+f.j:''}`;
  $('imPlay').textContent=player.on&&!audio.paused?'❚❚':'▶';$('imMic').classList.toggle('live',wantMic);$('imMic').style.display=mode==='listen'?'none':'';
  const ey=$('imEye');ey.style.display=mode==='listen'?'none':'';ey.classList.toggle('on',hide);ey.setAttribute('aria-label',hide?'Show words':'Hide words');
  $('imTheme').textContent=document.documentElement.dataset.tone==='light'?'🌙':'☀️';if(wantMic)immUI(true)}
-function immPlay(){if(player.on){togglePause();return}const p=shownPage,k=PG[p]&&PG[p].some(i=>ALL[i].k===curK())?curK():ALL[PG[p][0]].k;startPlayer('reciter',k,false)}
+function immPlay(){if(player.on){togglePause();return}const p=shownPage,k=onScreen(pageOf(cur.s,cur.a))?curK():ALL[PG[p][0]].k;startPlayer('reciter',k,false)}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&immOn&&immFs)closeImm()});
 document.addEventListener('keydown',e=>{if(!immOn)return;if(e.key==='Escape')closeImm();else if(e.key==='ArrowLeft')turnPage(1);else if(e.key==='ArrowRight')turnPage(-1)});
 /* go to a surah / ayah (from the full-screen title) */
@@ -964,7 +983,7 @@ function turn(d){if(!Q.length)return;
  turnPage(d)}
 /* swipe / arrows: always turn the page (in Revise: revise that page freely, words hidden) */
 function turnPage(d){if(!Q.length)return;
- const p=Math.max(1,Math.min(604,(shownPage||pageOf(cur.s,cur.a))+d));if(p===shownPage||!PG[p])return;
+ let p=Math.max(1,Math.min(604,(shownPage||pageOf(cur.s,cur.a))+d*(spreadOn?2:1)));if(spreadOn&&p%2===0)p--;if(p===shownPage||!PG[p])return;  /* two pages: turn two at a time */
  const x=ALL[PG[p][0]];if(mode==='revise'){reviseGoTo(x.s,x.a);return}
  cur={s:x.s,a:x.a};resetProg();peek.clear();if(player.on)stopPlayer();renderPage(p);updInfo()}
 function pickSurah(){if(player.on)stopPlayer();cur={s:+$('sur').value,a:1};resetProg();peek.clear();showCur()}
@@ -1074,11 +1093,11 @@ function buildAIX(){if(AIX||!ALL.length)return;const ix=new Map();
  for(let n=0;n<ALL.length;n++){const x=ALL[n],W=wordsOf(x.s,x.a);for(let i=0;i+1<W.length;i++){const b=akey(W[i].n)+' '+akey(W[i+1].n);let l=ix.get(b);if(!l)ix.set(b,l=[]);if(l[l.length-1]!==n)l.push(n)}}
  AIX=ix}
 /* which ayah are these words from? needs 3+ words in order and a clear winner; the current ayah, the next one, memorised ayahs and starting at the beginning count in its favour */
-function findAyah(ws,onlyPage){if(ws.length<3)return null;buildAIX();if(!AIX)return null;
+function findAyah(ws,pageOnly){if(ws.length<3)return null;buildAIX();if(!AIX)return null;
  const ck=curK(),near=ord(ck),keys=ws.map(akey),votes=new Map();
  for(let i=0;i+1<keys.length;i++){const l=AIX.get(keys[i]+' '+keys[i+1]);if(!l||l.length>300)continue;for(const n of l)votes.set(n,(votes.get(n)||0)+1)}
  let best=null,b2=-1;
- for(const [n] of [...votes].sort((a,b)=>b[1]-a[1]).slice(0,40)){const x=ALL[n];if(onlyPage&&x.p!==onlyPage)continue;const W=wordsOf(x.s,x.a).map(w=>w.n),r=align(ws,W,x.a===1||x.k==='42:2');
+ for(const [n] of [...votes].sort((a,b)=>b[1]-a[1]).slice(0,40)){const x=ALL[n];if(pageOnly&&!onScreen(x.p))continue;const W=wordsOf(x.s,x.a).map(w=>w.n),r=align(ws,W,x.a===1||x.k==='42:2');
   let m=0,first=-1;r.m.forEach((v,i)=>{if(v){m++;if(first<0)first=i}});if(m<3)continue;
   const on=n+1,sc=m+(first===0?0.6:0)+(r.used[ws.length-1]?0.5:0)+(S.lv[x.k]===3?0.4:0)+(x.k===ck?2:on===near+1?1.5:Math.abs(on-near)<8?0.3:0);
   if(!best||sc>best.sc){if(best)b2=Math.max(b2,best.sc);best={x,sc}}else b2=Math.max(b2,sc)}
@@ -1089,7 +1108,7 @@ function jumpTo(x,cut){prog.logged=true;segSnap=lastSaid.slice(0,cut);  /* switc
  $('practice').classList.remove('isEmpty');showCur();$('revHead').textContent=`Revision · ${queue.length} left`;$('heard').textContent=`↪ ${Q[x.s-1].name} · Ayah ${x.a}`}
 /* you chose a place in Revise (page turn, Go to, ayah number): revise from there, words hidden */
 function reviseGoTo(n,a){if(player.on)stopPlayer();cur={s:n,a};hide=true;follow=true;revScope='page';resetProg();peek.clear();$('practice').classList.remove('isEmpty');showCur();$('revHead').textContent=`Revision · ${queue.length} left`}
-function reviseSearch(){if(!revScope)return;const b0=segStart(lastSaid),seg=lastSaid.slice(b0),ws=seg.slice(-12),x=findAyah(ws,revScope==='page'?shownPage:0);if(x){jumpTo(x,cutFor(x,seg,b0,seg.length-ws.length));evaluate(true)}}
+function reviseSearch(){if(!revScope)return;const b0=segStart(lastSaid),seg=lastSaid.slice(b0),ws=seg.slice(-12),x=findAyah(ws,revScope==='page');if(x){jumpTo(x,cutFor(x,seg,b0,seg.length-ws.length));evaluate(true)}}
 /* where the current ayah starts in the session transcript (words before it belonged to the previous ayah) */
 function segStart(said){const L=segSnap.length;if(!L)return 0;
  let k=0;while(k<L&&k<said.length&&said[k]===segSnap[k])k++;if(k===L)return L;
@@ -1140,7 +1159,7 @@ function evaluate(jumped){
   if(revScope){for(let i=0;i<=2;i++)if(cm[i]&&cm[i+1]&&cm[i+2]){revScope='';break}}  /* 3 words in a row from the start of the ayah on screen: lock on and follow in order */
   const usedAll=p1.used.slice();p2.used.forEach((u,q)=>{if(u)usedAll[idx[q]]=true});const rc=Math.min(4,seg.length);let u=0;for(let q=seg.length-rc;q<seg.length;q++)if(usedAll[q])u++;
   if(u<=1){/* at most one of the last few words fits this ayah */
-   if(revScope){const ws=seg.slice(-12),x=findAyah(ws,revScope==='page'?shownPage:0);if(x&&x.k!==k){jumpTo(x,cutFor(x,seg,b0,seg.length-ws.length));evaluate(true);return}}
+   if(revScope){const ws=seg.slice(-12),x=findAyah(ws,revScope==='page');if(x&&x.k!==k){jumpTo(x,cutFor(x,seg,b0,seg.length-ws.length));evaluate(true);return}}
    else{const nx=ALL[ord(k)];if(nx){/* locked on: only step on to the next ayah, never jump elsewhere (a slip into a similar ayah shows as a mistake) */
     const ws=seg.slice(-8),Wn=wordsOf(nx.s,nx.a).map(w=>w.n),r=align(ws,Wn,nx.a===1||nx.k==='42:2');let m=0,f=-1;r.m.forEach((v,i)=>{if(v){m++;if(f<0)f=i}});
     if(m>=3&&f>=0&&f<=1){prog.cm=cm;if(lastUsed>=0)prog.said=(prog.prev||[]).concat(seg.slice(0,Math.max(lastUsed+1,seg.length-ws.length)));follow=true;if(sc>=th){complete(sc);return}
@@ -1150,7 +1169,7 @@ function evaluate(jumped){
  paint();
  const map=mapFor(k);
  if(map&&wantMic&&!prog.turned){let nx=-1;for(let i=lastHit+1;i<W.length;i++)if(W[i]){nx=i;break}
-  const mx=map.reduce((a,el,i)=>el?i:a,-1);if(nx>mx&&mx>=0&&got>0&&shownPage<604){prog.turned=true;renderPage(shownPage+1)}}
+  const mx=map.reduce((a,el,i)=>el?i:a,-1);const last=spreadOn&&PG[shownPage+1]?shownPage+1:shownPage;if(nx>mx&&mx>=0&&got>0&&last<604){prog.turned=true;renderPage(last+1)}}
  clearTimeout(doneT);
  if((cm[lastReal]&&sc>=th)||sc>=.999)complete(sc);
  else if(sc>=th)doneT=setTimeout(()=>{if(prog.k===k&&wantMic)complete(sc)},3500) /* last word not heard yet: give time to recall it */}
@@ -1191,7 +1210,7 @@ function startPlayer(src,fromK,single){
  if(!list.length){toast(src==='mine'?'No recordings from this ayah onwards in this surah yet. Use Record in Learn.':'Nothing to play');return}
  if(src==='reciter'&&!single&&list[0].a===1&&s!==1&&s!==9)list.unshift({s,a:1,b:true});
  player={on:true,src,list,i:0,left:S.rep||1,k:'',single:!!single};
- document.body.classList.add('playing');$('player').classList.add('on');if(immOn||innerWidth>=700)requestAnimationFrame(fitLines);playItem()}
+ document.body.classList.add('playing');$('player').classList.add('on');if(immOn||innerWidth>=700)requestAnimationFrame(relayout);playItem()}
 async function playItem(){
  if(!player.on)return;const it=player.list[player.i];if(!it){finishPlayer();return}
  const k=K(it.s,it.a);player.k=it.b?'':k;
@@ -1216,7 +1235,7 @@ audio.addEventListener('error',()=>{if(!player.on||!audio.src||audio.src.startsW
 audio.addEventListener('playing',()=>{plErr=0});
 audio.addEventListener('play',()=>updPlayerUI());audio.addEventListener('pause',()=>updPlayerUI());
 function finishPlayer(){const s=player.list.length&&player.list[player.list.length-1].s;const single=player.single;stopPlayer();if(!single)toast(player.src==='mine'?'Finished your recordings ✦':`Finished Surah ${s?Q[s-1].name:''} ✦`)}
-function stopPlayer(){player.on=false;player.k='';try{audio.pause()}catch(e){}$('player').classList.remove('on');document.body.classList.remove('playing');paint();immBar();if(immOn||innerWidth>=700)requestAnimationFrame(fitLines)}
+function stopPlayer(){player.on=false;player.k='';try{audio.pause()}catch(e){}$('player').classList.remove('on');document.body.classList.remove('playing');paint();immBar();if(immOn||innerWidth>=700)requestAnimationFrame(relayout)}
 function togglePause(){if(!player.on)return;if(audio.paused){const p=audio.play();if(p)p.catch(()=>{})}else audio.pause()}
 function updPlayerUI(){if(!player.on)return;const it=player.list[player.i];if(!it)return;
  $('plT').textContent=it.b?'Bismillah':`${Q[it.s-1].name} · Ayah ${it.a}${player.src!=='clip'&&(S.rep||1)>1?` · ${(S.rep||1)-player.left+1}/${S.rep}`:''}`;
@@ -1420,7 +1439,8 @@ async function keepAwake(){if(S.awake===false||!('wakeLock' in navigator)||docum
  try{wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}catch(e){wake=null}waking=false}
 function letSleep(){const w=wake;wake=null;if(w)w.release().catch(()=>{})}
 function setAwake(on){S.awake=!!on;save();if(on)keepAwake();else letSleep();awakeUI()}
-function awakeUI(){const b=$('awakeBox');if(b)b.checked=S.awake!==false;const no=$('awakeNo');if(no)no.classList.toggle('hidden','wakeLock' in navigator)}
+function setSpread(on){S.spread=!!on;save();awakeUI();if(Q.length&&shownPage){const pc=pageOf(cur.s,cur.a);renderPage(onScreen(pc)?pc:shownPage,true)}}
+function awakeUI(){const sb=$('spreadBox');if(sb)sb.checked=S.spread!==false;const b=$('awakeBox');if(b)b.checked=S.awake!==false;const no=$('awakeNo');if(no)no.classList.toggle('hidden','wakeLock' in navigator)}
 document.addEventListener('pointerdown',()=>{if(!wake)keepAwake()},{passive:true});  /* some browsers only allow it after a tap */
 
 /* ---------- supporters: signed codes checked on the phone (no server) ---------- */
@@ -1523,7 +1543,7 @@ async function applyUpdate(){
 /* ---------- tabs & init ---------- */
 function tab(n){closeImm();closeWs();closeGo();document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id===n));
  ['today','journey','mine','feedback'].forEach(x=>$('n-'+x).classList.toggle('on',x===n));
- if(n!=='today'){micOff();stopRecording()}else requestAnimationFrame(fitLines);
+ if(n!=='today'){micOff();stopRecording()}else requestAnimationFrame(relayout);
  if(n==='journey')renderJourney();if(n==='mine')markGrids();if(n==='today')refreshToday();scrollTo(0,0)}
 function refreshAll(){loadSup();refreshToday();setMode(mode==='revise'?'learn':mode);if($('journey').classList.contains('on'))renderJourney();if($('mine').classList.contains('on'))markGrids()}
 function initUI(){const opts=Q.map(s=>`<option value="${s.n}">${s.n}. ${s.name}</option>`).join('');$('sur').innerHTML=opts;$('rs').innerHTML=opts;rangeLimits();
@@ -1531,7 +1551,7 @@ function initUI(){const opts=Q.map(s=>`<option value="${s.n}">${s.n}. ${s.name}<
  checkMilestones(false);setMode('learn');refreshToday()}
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){if(wantMic)micResume=true;micOff();stopRecording()}
- else{setDate();refreshToday();requestAnimationFrame(fitLines);checkUpdate();keepAwake();if(micResume){micResume=false;setTimeout(resumeMic,700)}}});
+ else{setDate();refreshToday();requestAnimationFrame(relayout);checkUpdate();keepAwake();if(micResume){micResume=false;setTimeout(resumeMic,700)}}});
 /* back in the app after reciting: listen again, keeping the words already heard */
 function resumeMic(){if(document.hidden||wantMic||!Q.length||mode==='listen'||!$('today').classList.contains('on')||player.on)return;
  quick=0;heardAt=Date.now();micStart();if(wantMic)$('heard').textContent='Listening again… carry on reciting'}
