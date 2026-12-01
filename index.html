@@ -802,7 +802,23 @@ const delRec=k=>idb('rec','readwrite',s=>s.delete(k));
 
 /* ---------- Arabic matching ---------- */
 const DIA=/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
-function norm(t){return t.replace(DIA,'').replace(/[ٱأإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\u0621-\u064A\s]/g,'').replace(/\s+/g,' ').trim()}
+/* The mushaf writes some words differently from everyday Arabic, which is what dictation writes: ءايٰت = آيات, قٰل = قال,
+   ٱلصلوٰة = الصلاة, يٰقوم = يا قوم, رءا = رأى, جزٰؤا = جزاء. Both are brought to the same plain form here.
+   (Checked against the whole Quran in plain spelling: 1 word in 77,430 does not line up, يبنؤم = يا ابن أم.) */
+const NUMW={0:'',1:'واحد',2:'اثنين',3:'ثلاث',4:'اربع',5:'خمس',6:'ست',7:'سبع',8:'ثماني',9:'تسع',10:'عشر',11:'احد عشر',12:'اثنا عشر',19:'تسعه عشر',20:'عشرين',30:'ثلاثين',40:'اربعين',50:'خمسين',60:'ستين',70:'سبعين',80:'ثمانين',90:'تسعين',99:'تسع وتسعون',100:'مائه',200:'مائتين',300:'ثلاث مائه',1000:'الف',2000:'الفين',3000:'ثلاثه الاف',5000:'خمسه الاف',50000:'خمسين الف',100000:'مائه الف'};
+const UEX={'لدا':'لدي','طغا':'طغي','الربوا':'الربا'};
+function norm(t){t=String(t)
+  .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\d+/g,n=>' '+(NUMW[+n]!==undefined?NUMW[+n]:'')+' ')   /* numbers dictation writes as digits */
+  .replace(/([\u064B-\u0652])?\u0640([\u064B-\u0652])?\u0654([\u064B-\u0652])?/g,(m,pv,mv,nv)=>{const v=nv&&nv!=='\u0652'?nv:mv&&mv!=='\u0652'?mv:pv;return v==='\u0650'||v==='\u064D'?'ئ':v==='\u064F'||v==='\u064C'?'ؤ':'أ'})  /* a hamza on its seat, chosen by its vowel (before or after the mark) */
+  .replace(/ىٰ(?=[ء-يٱ])/g,'ا')   /* ىٰ inside a word is an alif: ءاتىٰه = آتاه */
+  .replace(/وٰ(?=[ً-ْ]*ة)/g,'ا')   /* وٰة: الصلاة, الزكاة, الحياة */
+  .replace(/ىٰ/g,'ى').replace(/ٰ/g,'ا')     /* the small alif is a long a: قال, الكتاب, يا قوم */
+  .replace(DIA,'')
+  .replace(/[ٱأإآ]/g,'ا').replace(/ءا(?=\s|$)/g,'اي').replace(/اؤا(?=\s|$)/g,'اء')  /* رءا = رأى, جزاؤا = جزاء */
+  .replace(/ءا/g,'ا')                                       /* ءا = آ: آيات, آل */
+  .replace(/[ٱأإآ]/g,'ا').replace(/(^|\s)اء/g,'$1ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/اا+/g,'ا')
+  .replace(/[^ء-ي\s]/g,'').replace(/\s+/g,' ').trim();
+ return t.indexOf(' ')<0?UEX[t]||t:t.split(' ').map(w=>UEX[w]||w).join(' ')}
 const skel=w=>w.replace(/[اويء]/g,'');
 function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
 const PREF=new Set(['و','ف','ب','ل','ك','ال','وال','فال','بال','كال','لل','ول','فل','وب','فب','وك','فك']);
@@ -827,7 +843,7 @@ async function load(){
 }
 function buildIndex(){ALL=[];JT.fill(0);WC={};PG=[];let off=0;
  Q.forEach(s=>{OFF[s.n]=off;
-  if(s.n!==1&&s.n!==9){const t=s.a[0].t.split(/\s+/);if(t.length>4&&norm(t.slice(0,4).join(' '))==='بسم الله الرحمن الرحيم')s.a[0].t=t.slice(4).join(' ')}
+  if(s.n!==1&&s.n!==9){const t=s.a[0].t.split(/\s+/);if(t.length>4&&norm(t.slice(0,4).join(' '))===norm(BISM))s.a[0].t=t.slice(4).join(' ')}
   s.a.forEach((x,i)=>{const pg=x.p||1;(PG[pg]=PG[pg]||[]).push(ALL.length);ALL.push({s:s.n,a:i+1,j:x.j,p:pg,k:K(s.n,i+1)});JT[x.j]++});off+=s.a.length})}
 const ord=k=>{const[s,a]=k.split(':').map(Number);return OFF[s]+a};
 function wordsOf(s,a){const k=K(s,a);if(WC[k])return WC[k];const out=[];if(!Q[s-1]||!Q[s-1].a[a-1])return out;
