@@ -868,7 +868,7 @@ body.vtOn .ctl .vtRow{display:flex}
 <script id="app">
 /* ========== SETTINGS: edit these links. Leave one as '' to hide its card. ========== */
 const SETTINGS={
- version:'3.15',
+ version:'3.16',
  communityLink:'https://chat.whatsapp.com/INKnnJ0rrD9AliIeyFUOsa',
  suggestionsLink:'https://chat.whatsapp.com/FeCkj8STUZkHilwuN1XAhy?s=cl&p=i&iam=2',
  appLink:'', /* leave blank to share this site's own address */
@@ -945,6 +945,24 @@ function sim(a,b){if(!a||!b)return false;if(a===b)return true;const sa=skel(a),s
  if(sa.length>=3&&sa===sb)return true;
  const lo=a.length>=b.length?a:b,sh=lo===a?b:a;if(sh.length>=3&&lo.endsWith(sh)&&PREF.has(lo.slice(0,lo.length-sh.length)))return true;
  const L=Math.max(a.length,b.length);return L>=3&&1-lev(a,b)/L>=.7}
+/* close enough, for a word said in its place between words that were heard: dictation often writes a Quran word as a nearby
+   everyday word (حرمت → حريم, النصب → نصبر, ذلكم → ذلك, فكلوا → فقولوا, مما → ما). The consonants must match but for one
+   (ق/ك, ت/ط, د/ض, ذ/ز/ظ, س/ص/ث count as half), once long vowels and an article or one-letter prefix the other lacks are set
+   aside. A different word (عليم for حكيم, الظالمين for الكافرين, تعلمون for تعقلون) is not close. */
+const SNDG={};['قك','تط','دض','ذزظ','سصث'].forEach((g,k)=>{for(const c of g)SNDG[c]=k+1});
+function wlev(a,b){const m=a.length,n=b.length;let p=[];for(let j=0;j<=n;j++)p[j]=j;
+ for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++){const x=a[i-1],y=b[j-1],d=x===y?0:SNDG[x]&&SNDG[x]===SNDG[y]?.5:1;c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+d)}p=c}return p[n]}
+const ARTX=/^(?:[وفبك]?ال|لل)(?=..)/,PRE1=/^[وفبلك](?=..)/;
+function nearScore(s,w){if(!s||!w||w.length<3)return 0;
+ if(w.length===3)return s===w.slice(1)?1:0;   /* a short word heard without its first letter: مما → ما */
+ const a1=s.replace(ARTX,''),a2=w.replace(ARTX,'');let vs=[s],vw=[w];
+ if(a1!==s&&a2!==w){vs=[a1];vw=[a2]}else{if(a1!==s)vs.push(a1);if(a2!==w)vw.push(a2)}  /* an article both have says nothing */
+ if(s.length<w.length)for(const arr of [vs,vw]){const n=arr.length;for(let k=0;k<n;k++){const y=arr[k].replace(PRE1,'');if(y!==arr[k])arr.push(y)}}
+ let best=0;for(const x of vs)for(const y of vw){const kx=skel(x),ky=skel(y),L=Math.max(kx.length,ky.length);if(!L)continue;
+  const v=L<=2?(kx===ky&&lev(x,y)<=1?1:0):1-wlev(kx,ky)/L;if(v>best)best=v}
+ return best}
+const NEARC=new Map();
+function near(s,w){const key=s+'|'+w;let v=NEARC.get(key);if(v===undefined){v=nearScore(s,w)>=.749;if(NEARC.size>20000)NEARC.clear();NEARC.set(key,v)}return v}
 
 /* ---------- Quran data ---------- */
 let Q=[],ALL=[],OFF=[0],JT=new Array(31).fill(0),WC={},PG=[];
@@ -1899,7 +1917,7 @@ function vlClear(){if(!confirm(tx('Delete the voice test log?')))return;VL.on=fa
 /* what the recognizer sent: which results are final (F) or still a guess (i), and the words of the ones that changed */
 function vlRes(r,e){const R=e.results,n=R.length,from=Math.max(0,e.resultIndex||0);let fl='';for(let i=0;i<n;i++)fl+=R[i].isFinal?'F':'i';
  const ps=[];for(let i=from;i<n;i++){const w=String(R[i][0].transcript).trim().split(/\s+/);ps.push(`[${i}] ${w.length>30?'('+w.length+' words) … '+w.slice(-30).join(' '):w.join(' ')}`)}
- vlog(`r${r._n} result from ${e.resultIndex} of ${n} ${fl} ${ps.join(' ')}`)}
+ vlog(`r${r._n} result${r!==rec&&r===dying?' (closing)':''} from ${e.resultIndex} of ${n} ${fl} ${ps.join(' ')}`)}
 window.addEventListener('error',e=>vlog(`JS error: ${e.message||e} (line ${e.lineno||'?'})`));
 window.addEventListener('unhandledrejection',e=>{const x=e.reason;vlog(`JS error (promise): ${x&&x.message||x}`)});
 window.addEventListener('pagehide',()=>{if(VL.on){vlog('page closing');vlSave()}});
@@ -1955,9 +1973,9 @@ function micStart(why){why=why||'tap';
  const ready=()=>{if(r._aud)return;r._aud=true;clearTimeout(rdT);micReady=true;micUI();
   if(tapWait){tapWait=false;if(Date.now()>busyUntil)$('heard').textContent='Listening… start reciting'}};
  r.onaudiostart=()=>{vlog(`r${r._n} audiostart after ${Date.now()-t0}ms${old()}`);if(rec!==r)return;everAudio=true;ready();wd(r,10000)};
- r.onresult=e=>{if(VL.on)vlRes(r,e);if(rec!==r)return;got=true;nres++;quick=0;ready();
+ r.onresult=e=>{if(VL.on)vlRes(r,e);if(rec!==r&&!(r._soft&&r===dying&&wantMic))return;got=true;r._got=true;nres++;quick=0;ready();
   let fin=false,t='';for(let i=0;i<e.results.length;i++){t+=e.results[i][0].transcript+' ';if(i===e.results.length-1)fin=e.results[i].isFinal}
-  wd(r,fin?4000:10000);onHeard(t)};  /* after a finished phrase iPhone may stop sending words without ending: restart sooner */
+  if(rec===r)wd(r,fin?4000:10000);onHeard(t)};  /* after a finished phrase iPhone may stop sending words without ending: restart sooner */
  r.onerror=e=>{vlog(`r${r._n} error ${e.error||'?'}${e.message?' "'+e.message+'"':''}${old()}`);if(rec!==r)return;lastErr=e.error||'';const msg=SRERR[e.error];if(e.error==='audio-capture'&&vrec.st&&!document.hidden)voiceFail();  /* keeping the voice blocked the checking: stop keeping it */
   /* errors while the app is in the background (e.g. 'audio-capture' when switching apps) are temporary: listening resumes on return */
   if(msg&&!document.hidden){wantMic=false;rec=null;clearTimeout(wdT);closing(r);try{r.abort()}catch(_){}micUI();$('heard').textContent=msg}};
@@ -1979,7 +1997,11 @@ function micStart(why){why=why||'tap';
 function wd(r,ms){clearTimeout(wdT);if(!appleSR)return;wdT=setTimeout(()=>{if(rec!==r||!wantMic||document.hidden)return;
   if(Date.now()-heardAt>60000){vlog('mic: stopped after a minute of silence');micOff('silence');$('heard').textContent='Stopped listening after a minute of silence. Tap Recite to carry on.';return}
   vlog(`watchdog: r${r._n} ${r._aud?'no words for '+ms/1000+'s':'no sound '+ms/1000+'s after starting'}, starting again`);
-  rec=null;closing(r);try{r.abort()}catch(e){}micStart('restart')},ms)}
+  /* a session that has heard words is asked to stop, not dropped: it first hands over the words it is still working on, which
+     are often the first words said after the pause */
+  rec=null;closing(r);if(r._aud&&r._got){r._soft=true;try{r.stop()}catch(e){try{r.abort()}catch(_){}}
+   setTimeout(()=>{if(dying===r){vlog(`r${r._n} still closing 0.8s after stop: dropping it`);try{r.abort()}catch(_){}}},800)}  /* never deaf for long between sessions */
+  else try{r.abort()}catch(e){}micStart('restart')},ms)}
 /* remember a session we closed until it says it has ended (or 1.5s pass), so the next one does not start on top of it */
 function closing(r){dying=r;clearTimeout(dyingT);dyingT=setTimeout(()=>{if(dying===r){vlog(`r${r._n} did not say it ended`);micFree()}},1500)}
 function micFree(){clearTimeout(dyingT);dying=null;const p=pendStart;if(!p)return;const w=freeAt-Date.now();
@@ -2031,28 +2053,53 @@ function segStart(said){const L=segSnap.length;if(!L)return 0;
  for(let p=Math.max(1,L-4);p<=Math.min(said.length,L+3);p++){let c=0;for(let t=1;t<=tail.length&&p-t>=0;t++)if(simC(said[p-t],tail[tail.length-t]))c++;
   if(c>bs||(c===bs&&c&&Math.abs(p-L)<Math.abs(best-L))){bs=c;best=p}}
  return best}
-/* in-order alignment of spoken words to ayah words (also allows one spoken word for two ayah words, and two for one) */
+/* in-order alignment of spoken words to ayah words (also allows one spoken word for two ayah words, and two for one).
+   Most ayah words heard wins; among alignments that hear as many, the one that leaves out the fewest words between heard words
+   wins, so a repeated word pairs with the place it was said: in «وما اتسبب إلا ما ذكيتم» the وما is the one just before إلا,
+   not one twelve words back that was already heard. */
 function align(seg,W,muq,skip){
  const n=seg.length,M=W.length,m=new Array(M).fill(false),used=new Array(n).fill(false),pairs=[];if(!n||!M)return{m,used,pairs};
  const okW=i=>!(skip&&skip[i])&&!!W[i];
  const ok=(q,i)=>okW(i)&&(muq&&i===0&&MUQ.has(W[0])?(LETTERS.has(seg[q])||simC(seg[q],W[0])):simC(seg[q],W[i]));
- const mg=(q,i)=>okW(i)&&okW(i+1)&&joinSim(seg[q],W[i]+W[i+1]);
- const sp=(q,i)=>okW(i)&&joinSim(seg[q]+seg[q+1],W[i]);
- const dp=[];for(let q=0;q<=n;q++)dp.push(new Uint16Array(M+1));
- for(let q=1;q<=n;q++)for(let i=1;i<=M;i++){let v=Math.max(dp[q-1][i],dp[q][i-1]);
-  if(dp[q-1][i-1]+1>v&&ok(q-1,i-1))v=dp[q-1][i-1]+1;
-  if(i>1&&dp[q-1][i-2]+2>v&&mg(q-1,i-2))v=dp[q-1][i-2]+2;
-  if(q>1&&dp[q-2][i-1]+1>v&&sp(q-2,i-1))v=dp[q-2][i-1]+1;
-  dp[q][i]=v}
- /* walk back: leave out ayah words the best score does not need (so nothing ahead of you lights up early),
-    and pair each needed word with the most recent thing said */
- for(let q=n,i=M;q>0&&i>0;){const v=dp[q][i];
-  if(v===dp[q][i-1]){i--;continue}
-  if(v===dp[q-1][i-1]+1&&ok(q-1,i-1)){m[i-1]=used[q-1]=true;pairs.push([q-1,i-1]);q--;i--;continue}
-  if(i>1&&v===dp[q-1][i-2]+2&&mg(q-1,i-2)){m[i-1]=m[i-2]=used[q-1]=true;pairs.push([q-1,i-1],[q-1,i-2]);q--;i-=2;continue}
-  if(q>1&&v===dp[q-2][i-1]+1&&sp(q-2,i-1)){m[i-1]=used[q-1]=used[q-2]=true;pairs.push([q-1,i-1],[q-2,i-1]);q-=2;i--;continue}
-  q--}
+ const rat=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length,1);
+ const mg=(q,i)=>okW(i)&&okW(i+1)&&Math.abs(seg[q].length-W[i].length-W[i+1].length)<=2&&joinSim(seg[q],W[i]+W[i+1])&&rat(seg[q],W[i]+W[i+1])>Math.max(rat(seg[q],W[i]),rat(seg[q],W[i+1]));
+ const sp=(q,i)=>okW(i)&&Math.abs(seg[q].length+seg[q+1].length-W[i].length)<=2&&joinSim(seg[q]+seg[q+1],W[i])&&rat(seg[q]+seg[q+1],W[i])>Math.max(rat(seg[q],W[i]),rat(seg[q+1],W[i]));
+ /* B for each ayah word heard; 1 off for each word left out (or mismatched) between heard words; nothing for words before the
+    first or after the last heard word (what came before, and what is not said yet) */
+ const B=65536,dp=[];for(let q=0;q<=n;q++)dp.push(new Int32Array(M+1));
+ let bv=0,bq=0,bi=0;
+ for(let q=1;q<=n;q++){const r=dp[q],r1=dp[q-1],r2=q>1?dp[q-2]:null;
+  for(let i=1;i<=M;i++){let v=Math.max(0,r1[i]-1,r[i-1]-1,r1[i-1]-1);
+   if(r1[i-1]+B>v&&ok(q-1,i-1))v=r1[i-1]+B;
+   if(i>1&&r1[i-2]+2*B>v&&mg(q-1,i-2))v=r1[i-2]+2*B;
+   if(q>1&&r2[i-1]+B>v&&sp(q-2,i-1))v=r2[i-1]+B;
+   r[i]=v;if(v>bv||(v===bv&&v>0&&(i<bi||(i===bi&&q>bq)))){bv=v;bq=q;bi=i}}}
+ /* walk back from the last word heard: leave out ayah words the score does not need (so nothing ahead of you lights up
+    early), and pair each needed word with the most recent thing said */
+ for(let q=bq,i=bi;q>0&&i>0;){const v=dp[q][i];if(v<=0)break;
+  if(v===dp[q][i-1]-1){i--;continue}
+  if(v===dp[q-1][i-1]+B&&ok(q-1,i-1)){m[i-1]=used[q-1]=true;pairs.push([q-1,i-1]);q--;i--;continue}
+  if(i>1&&v===dp[q-1][i-2]+2*B&&mg(q-1,i-2)){m[i-1]=m[i-2]=used[q-1]=true;pairs.push([q-1,i-1],[q-1,i-2]);q--;i-=2;continue}
+  if(q>1&&v===dp[q-2][i-1]+B&&sp(q-2,i-1)){m[i-1]=used[q-1]=used[q-2]=true;pairs.push([q-1,i-1],[q-2,i-1]);q-=2;i--;continue}
+  if(v===dp[q-1][i]-1){q--;continue}
+  if(v===dp[q-1][i-1]-1){q--;i--;continue}
+  break}
  return{m,used,pairs}}
+/* third pass: a word dictation wrote as a nearby word (see near), said in its place: between two heard words, just before the
+   first heard word, or just after the last. Returns the [spoken, ayah] pairs it found. */
+function nearFill(seg,W,p,cm,used){
+ const an=[];for(const [q,i] of p.pairs)if(p.m[i]&&used[q])an.push([q,i]);if(!an.length)return[];
+ an.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const out=[];
+ const fill=(qs,is)=>{qs=qs.filter(q=>q>=0&&q<seg.length&&!used[q]);is=is.filter(i=>i>=0&&i<W.length&&W[i]&&!cm[i]);if(!qs.length||!is.length)return;
+  const a=qs.length,b=is.length,d=[];for(let x=0;x<=a;x++)d.push(new Array(b+1).fill(0));
+  for(let x=1;x<=a;x++)for(let y=1;y<=b;y++){d[x][y]=Math.max(d[x-1][y],d[x][y-1]);if(d[x-1][y-1]+1>d[x][y]&&near(seg[qs[x-1]],W[is[y-1]]))d[x][y]=d[x-1][y-1]+1}
+  for(let x=a,y=b;x>0&&y>0;){if(d[x][y]===d[x][y-1]){y--;continue}if(d[x][y]===d[x-1][y]){x--;continue}
+   const q=qs[x-1],i=is[y-1];used[q]=cm[i]=true;out.push([q,i]);x--;y--}};
+ const rg=(a,b)=>{const r=[];for(let x=a;x<b;x++)r.push(x);return r};
+ fill([an[0][0]-1],[an[0][1]-2,an[0][1]-1]);
+ for(let k=1;k<an.length;k++){const [qa,ia]=an[k-1],[qb,ib]=an[k];if(qb-qa>=2&&ib-ia>=2&&qb-qa<=7&&ib-ia<=7)fill(rg(qa+1,qb),rg(ia+1,ib))}
+ const [ql,il]=an[an.length-1];fill([ql+1],[il+1]);
+ return out}
 /* ignore stray matches: one or two words far ahead of the rest (e.g. a repeated إلا pairing with a later إلا in the ayah) */
 function dropStray(r,cm,G){const idxs=[];for(let i=0;i<r.m.length;i++)if(r.m[i]||cm[i])idxs.push(i);
  const runs=[];for(const i of idxs){const last=runs[runs.length-1];if(last&&i-last[last.length-1]-1<=G)last.push(i);else runs.push([i])}
@@ -2068,11 +2115,13 @@ function evaluate(jumped){
  const p2=align(rest,W,muq,skip);let lastUsed=-1;
  p1.used.forEach((u,q)=>{if(u&&q>lastUsed)lastUsed=q});p2.used.forEach((u,q)=>{if(u&&idx[q]>lastUsed)lastUsed=idx[q]});
  W.forEach((_,i)=>{if(p2.m[i])cm[i]=true});
+ const usedAll=p1.used.slice();p2.used.forEach((u,q)=>{if(u)usedAll[idx[q]]=true});
+ const nr=nearFill(seg,W,p1,cm,usedAll);for(const [q] of nr)if(q>lastUsed)lastUsed=q;
  let real=0,got=0,lastReal=-1,lastHit=-1,firstHit=-1;W.forEach((w,i)=>{if(w){real++;lastReal=i;if(cm[i]){got++;lastHit=i;if(firstHit<0)firstHit=i}}});
  const sc=got/(real||1),th=S.th||.8;
  if(mode==='revise'&&wantMic&&!jumped&&seg.length>=3){
   if(revScope){for(let i=0;i<=2;i++)if(cm[i]&&cm[i+1]&&cm[i+2]){revScope='';break}}  /* 3 words in a row from the start of the ayah on screen: lock on and follow in order */
-  const usedAll=p1.used.slice();p2.used.forEach((u,q)=>{if(u)usedAll[idx[q]]=true});const rc=Math.min(4,seg.length);let u=0;for(let q=seg.length-rc;q<seg.length;q++)if(usedAll[q])u++;
+  const rc=Math.min(4,seg.length);let u=0;for(let q=seg.length-rc;q<seg.length;q++)if(usedAll[q])u++;
   if(u<=1){/* at most one of the last few words fits this ayah */
    if(revScope){const ws=seg.slice(-12),x=findAyah(ws,revScope==='page');if(x&&x.k!==k){jumpTo(x,cutFor(x,seg,b0,seg.length-ws.length));evaluate(true);return}}
    else{const nx=ALL[ord(k)];if(nx){/* locked on: only step on to the next ayah, never jump elsewhere (a slip into a similar ayah shows as a mistake) */
@@ -2086,7 +2135,7 @@ function evaluate(jumped){
  if(map&&wantMic&&!prog.turned){let nx=-1;for(let i=lastHit+1;i<W.length;i++)if(W[i]){nx=i;break}
   const mx=map.reduce((a,el,i)=>el?i:a,-1);const last=spreadOn&&PG[shownPage+1]?shownPage+1:shownPage;if(nx>mx&&mx>=0&&got>0&&last<604){prog.turned=true;renderPage(last+1)}}
  if(VL.on){const sig=k+'|'+got+'|'+front+'|'+sid;if(sig!==VL.last.ev){VL.last.ev=sig;const miss=[];W.forEach((w,i)=>{if(w&&!cm[i]&&i<=front)miss.push(i+':'+w)});
-  vlog(`check ${k}: ${got}/${real} words (${Math.round(sc*100)}%, needs ${Math.round(th*100)}%)${miss.length?' · missed '+miss.slice(0,10).join(' '):''} · last heard «${seg.slice(-6).join(' ')}»`)}}
+  vlog(`check ${k}: ${got}/${real} words (${Math.round(sc*100)}%, needs ${Math.round(th*100)}%)${miss.length?' · missed '+miss.slice(0,10).join(' '):''}${nr.length?' · close: '+nr.map(([q,i])=>i+':'+W[i]+'≈'+seg[q]).join(' '):''} · last heard «${seg.slice(-6).join(' ')}»`)}}
  clearTimeout(doneT);clearTimeout(hintT);
  if((cm[lastReal]&&sc>=th)||sc>=.999)complete(sc);
  else if(sc>=th){if(VL.on&&VL.last.dw!==k+'|'+got){VL.last.dw=k+'|'+got;vlog(`last word not heard yet: ${k} counts as done in 3.5s unless it comes`)}
