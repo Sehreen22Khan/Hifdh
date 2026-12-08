@@ -868,7 +868,7 @@ body.vtOn .ctl .vtRow{display:flex}
 <script id="app">
 /* ========== SETTINGS: edit these links. Leave one as '' to hide its card. ========== */
 const SETTINGS={
- version:'3.16',
+ version:'3.17',
  communityLink:'https://chat.whatsapp.com/INKnnJ0rrD9AliIeyFUOsa',
  suggestionsLink:'https://chat.whatsapp.com/FeCkj8STUZkHilwuN1XAhy?s=cl&p=i&iam=2',
  appLink:'', /* leave blank to share this site's own address */
@@ -958,6 +958,8 @@ function nearScore(s,w){if(!s||!w||w.length<3)return 0;
  const a1=s.replace(ARTX,''),a2=w.replace(ARTX,'');let vs=[s],vw=[w];
  if(a1!==s&&a2!==w){vs=[a1];vw=[a2]}else{if(a1!==s)vs.push(a1);if(a2!==w)vw.push(a2)}  /* an article both have says nothing */
  if(s.length<w.length)for(const arr of [vs,vw]){const n=arr.length;for(let k=0;k<n;k++){const y=arr[k].replace(PRE1,'');if(y!==arr[k])arr.push(y)}}
+ /* a plural verb heard without its ending, which recitation shortens before the next word: واتق for واتقوا, اوف for اوفوا */
+ for(const y of vw)if(y.length>=5&&y.endsWith('وا')&&vs.includes(y.slice(0,-2)))return 1;
  let best=0;for(const x of vs)for(const y of vw){const kx=skel(x),ky=skel(y),L=Math.max(kx.length,ky.length);if(!L)continue;
   const v=L<=2?(kx===ky&&lev(x,y)<=1?1:0):1-wlev(kx,ky)/L;if(v>best)best=v}
  return best}
@@ -1300,7 +1302,7 @@ const UR_R=[
  [/^You have the latest version \((.+)\) ✦$/,'آپ کے پاس تازہ ترین ورژن ($1) ہے ✦'],
  [/^Version (.+)$/,'ورژن $1'],[/^Hifdh (.+) is ready$/,'حفظ $1 تیار ہے'],
  [/^You rose to step (\d+)$/,'آپ زینہ $1 پر ہیں'],
- [/^(\d+) notes$/,'$1 اندراجات'],[/^(\d+) words not heard: say them again$/,'$1 الفاظ سنائی نہیں دیے: دوبارہ پڑھیں'],[/^(\d+) marked$/,'$1 نشان'],[/^⚑ Marked \((\d+)\)$/,'⚑ نشان لگ گیا ($1)'],
+ [/^(\d+) notes$/,'$1 اندراجات'],[/^(\d+) words not heard: say them again$/,'$1 الفاظ سنائی نہیں دیے: دوبارہ پڑھیں'],[/^(\d+) words not heard: say one of them again$/,'$1 الفاظ سنائی نہیں دیے: ان میں سے ایک دوبارہ پڑھیں'],[/^(\d+) words not heard: say (\d+) of them again$/,'$1 الفاظ سنائی نہیں دیے: ان میں سے $2 دوبارہ پڑھیں'],[/^(\d+) marked$/,'$1 نشان'],[/^⚑ Marked \((\d+)\)$/,'⚑ نشان لگ گیا ($1)'],
  [/^✨ (\d+)% matched$/,'✨ $1% درست'],
  [/^Revision · (\d+) left$/,'دہرائی · $1 باقی'],
  [/^Unmark (.+)\?$/,(m,x)=>`${urOne(x)||x} سے نشان ہٹائیں؟`],
@@ -1952,7 +1954,7 @@ function simC(a,b){const key=a+'|'+b;let v=SIMC.get(key);if(v===undefined){v=sim
 function joinSim(a,b){if(a.length<4||b.length<4)return false;if(a===b)return true;
  const L=Math.max(a.length,b.length);return Math.abs(a.length-b.length)<=2&&1-lev(a,b)/L>=.8}
 function resetProg(keep){const old=prog;if(VL.on&&Q.length&&old.k!==curK())vlog(`ayah ${curK()} (${mode})`);if(old&&old.k&&!old.logged)misLog(old,false);voiceCut(old&&old.rec);  /* an attempt ends: save its mistakes, close its recording */
- prog={k:Q.length?curK():'',cm:[],end:0,sid:-1,said:[],prev:[]};if(!keep)segSnap=lastSaid.slice();clearTimeout(doneT)}
+ prog={k:Q.length?curK():'',cm:[],uc:[],end:0,sid:-1,said:[],prev:[]};if(!keep)segSnap=lastSaid.slice();clearTimeout(doneT)}
 function micUI(){const w=wantMic&&!micReady;$('micBtn').classList.toggle('live',wantMic);$('micBtn').classList.toggle('wait',w);$('micL').textContent=wantMic?(w?'Starting…':'Listening'):'Recite';const rm=$('revMic');if(rm)rm.textContent=wantMic?(w?'Starting the microphone…':'Listening… start any ayah'):'🎙 Recite any ayah from memory';paint();immBar()}
 function micStart(why){why=why||'tap';
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -2014,7 +2016,11 @@ function toggleMic(why){if(!Q.length)return;micResume=false;if(wantMic){micOff('
  vlog(`mic on (${typeof why==='string'?why:'tap'}) · ayah ${curK()} · ${mode}${hide?' · words hidden':''}${immOn?' · full screen':''}`);micStart('tap');
  if(wantMic&&Date.now()>busyUntil){if(micReady)$('heard').textContent='Listening… start reciting';else{tapWait=true;$('heard').textContent='Starting the microphone…'}}}
 function onHeard(t){lastSaid=norm(t).split(' ').filter(Boolean);heardAt=Date.now();tapWait=false;
- saidTxt=t.trim().split(/\s+/).slice(-7).join(' ');$('heard').textContent=saidTxt;immBar();tryEval()}
+ /* show what was said for this ayah only: once an ayah is done, its last words do not come back under the next one (the
+    recognizer often sends them once more, finished) */
+ const raw=t.trim().split(/\s+/),b0=segStart(lastSaid);let j=0;for(let c=0;j<raw.length&&c<b0;j++)c+=norm(raw[j]).split(' ').filter(Boolean).length;
+ if(j<raw.length&&raw.slice(j).some(w=>norm(w))){saidTxt=raw.slice(j).slice(-7).join(' ');$('heard').textContent=saidTxt}
+ immBar();tryEval()}
 /* one line that can only show the end of what was said: the newest words matter, so drop the oldest until it fits */
 function fitTail(el,t){el.textContent=t;if(el.scrollWidth<=el.clientWidth+1)return;const w=t.split(' ');
  for(let n=w.length-1;n>=1;n--){el.textContent='… '+w.slice(-n).join(' ');if(el.scrollWidth<=el.clientWidth+1)return}}
@@ -2100,6 +2106,18 @@ function nearFill(seg,W,p,cm,used){
  for(let k=1;k<an.length;k++){const [qa,ia]=an[k-1],[qb,ib]=an[k];if(qb-qa>=2&&ib-ia>=2&&qb-qa<=7&&ib-ia<=7)fill(rg(qa+1,qb),rg(ia+1,ib))}
  const [ql,il]=an[an.length-1];fill([ql+1],[il+1]);
  return out}
+/* words said in their place that dictation wrote as some other word: between two heard words (or just before the first heard
+   word, back to the last word heard before it) the recognizer gave words, but none is close to the ayah word there. Returns
+   those ayah words, at most one for each word the recognizer gave. Nothing is said yet after the last heard word, so no slot. */
+function unclearAt(seg,W,p,nr,cm,used){
+ const an=[];for(const [q,i] of p.pairs)if(p.m[i]&&used[q])an.push([q,i]);for(const x of nr)an.push(x);if(!an.length)return[];
+ an.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const out=[];
+ /* words in the slot heard before (green) were said with some of these spoken words: those do not count again */
+ const take=(qa,qb,ia,ib,end)=>{let u=0;for(let q=qa;q<qb;q++)if(!used[q])u++;const is=[];for(let i=ia;i<ib;i++)if(W[i]){if(cm[i])u--;else is.push(i)}
+  const n=Math.min(u,is.length);if(n>0)out.push(...(end?is.slice(-n):is.slice(0,n)))};
+ const [q0,i0]=an[0];let g=i0-1;while(g>=0&&!cm[g])g--;take(0,q0,g+1,i0,true);
+ for(let k=1;k<an.length;k++){const [qa,ia]=an[k-1],[qb,ib]=an[k];if(qb>qa+1&&ib>ia+1)take(qa+1,qb,ia+1,ib,false)}
+ return out}
 /* ignore stray matches: one or two words far ahead of the rest (e.g. a repeated إلا pairing with a later إلا in the ayah) */
 function dropStray(r,cm,G){const idxs=[];for(let i=0;i<r.m.length;i++)if(r.m[i]||cm[i])idxs.push(i);
  const runs=[];for(const i of idxs){const last=runs[runs.length-1];if(last&&i-last[last.length-1]-1<=G)last.push(i);else runs.push([i])}
@@ -2117,8 +2135,14 @@ function evaluate(jumped){
  W.forEach((_,i)=>{if(p2.m[i])cm[i]=true});
  const usedAll=p1.used.slice();p2.used.forEach((u,q)=>{if(u)usedAll[idx[q]]=true});
  const nr=nearFill(seg,W,p1,cm,usedAll);for(const [q] of nr)if(q>lastUsed)lastUsed=q;
+ const uc=prog.uc||(prog.uc=[]);for(const i of unclearAt(seg,W,p1,nr,cm,usedAll))uc[i]=true;
  let real=0,got=0,lastReal=-1,lastHit=-1,firstHit=-1;W.forEach((w,i)=>{if(w){real++;lastReal=i;if(cm[i]){got++;lastHit=i;if(firstHit<0)firstHit=i}}});
  const sc=got/(real||1),th=S.th||.8;
+ /* once you reach the end of a long ayah, a few words dictation wrote as other words count: up to one in twenty (none in an
+    ayah under 20 words, nor when every word must be heard). Long ayahs with rare words lose that many to dictation even when
+    every word is said. They only lift the ayah to the line it needs, never above. */
+ const allow=th<1?Math.floor(real/20):0,ucw=[],need0=Math.ceil(th*real-1e-9);W.forEach((w,i)=>{if(w&&!cm[i]&&uc[i])ucw.push(i)});
+ const cr=Math.min(ucw.length,allow,Math.max(0,need0-got)),sce=(got+cr)/(real||1);
  if(mode==='revise'&&wantMic&&!jumped&&seg.length>=3){
   if(revScope){for(let i=0;i<=2;i++)if(cm[i]&&cm[i+1]&&cm[i+2]){revScope='';break}}  /* 3 words in a row from the start of the ayah on screen: lock on and follow in order */
   const rc=Math.min(4,seg.length);let u=0;for(let q=seg.length-rc;q<seg.length;q++)if(usedAll[q])u++;
@@ -2126,7 +2150,7 @@ function evaluate(jumped){
    if(revScope){const ws=seg.slice(-12),x=findAyah(ws,revScope==='page');if(x&&x.k!==k){jumpTo(x,cutFor(x,seg,b0,seg.length-ws.length));evaluate(true);return}}
    else{const nx=ALL[ord(k)];if(nx){/* locked on: only step on to the next ayah, never jump elsewhere (a slip into a similar ayah shows as a mistake) */
     const ws=seg.slice(-8),Wn=wordsOf(nx.s,nx.a).map(w=>w.n),r=align(ws,Wn,nx.a===1||nx.k==='42:2');let m=0,f=-1;r.m.forEach((v,i)=>{if(v){m++;if(f<0)f=i}});
-    if(m>=3&&f>=0&&f<=1){prog.cm=cm;if(lastUsed>=0)prog.said=(prog.prev||[]).concat(seg.slice(0,Math.max(lastUsed+1,seg.length-ws.length)));follow=true;if(sc>=th){complete(sc);return}
+    if(m>=3&&f>=0&&f<=1){prog.cm=cm;if(lastUsed>=0)prog.said=(prog.prev||[]).concat(seg.slice(0,Math.max(lastUsed+1,seg.length-ws.length)));follow=true;if(sce>=th){complete(sce);return}
      misLog(prog,true);  /* moved on without finishing: the rest counts as missed */
      vlog(`moved on to ${nx.k} before ${k} was done (${Math.round(sc*100)}%)`);toast(`Moving on to ayah ${nx.a}`);jumpTo(nx,cutFor(nx,seg,b0,seg.length-ws.length));evaluate(true);return}}}}}
  prog.cm=cm;if(lastUsed>=0){prog.end=b0+lastUsed+1;prog.sid=sid;prog.said=(prog.prev||[]).concat(seg.slice(0,lastUsed+1))}
@@ -2134,15 +2158,16 @@ function evaluate(jumped){
  const map=mapFor(k);
  if(map&&wantMic&&!prog.turned){let nx=-1;for(let i=lastHit+1;i<W.length;i++)if(W[i]){nx=i;break}
   const mx=map.reduce((a,el,i)=>el?i:a,-1);const last=spreadOn&&PG[shownPage+1]?shownPage+1:shownPage;if(nx>mx&&mx>=0&&got>0&&last<604){prog.turned=true;renderPage(last+1)}}
- if(VL.on){const sig=k+'|'+got+'|'+front+'|'+sid;if(sig!==VL.last.ev){VL.last.ev=sig;const miss=[];W.forEach((w,i)=>{if(w&&!cm[i]&&i<=front)miss.push(i+':'+w)});
-  vlog(`check ${k}: ${got}/${real} words (${Math.round(sc*100)}%, needs ${Math.round(th*100)}%)${miss.length?' · missed '+miss.slice(0,10).join(' '):''}${nr.length?' · close: '+nr.map(([q,i])=>i+':'+W[i]+'≈'+seg[q]).join(' '):''} · last heard «${seg.slice(-6).join(' ')}»`)}}
+ if(VL.on){const sig=k+'|'+got+'|'+front+'|'+sid+'|'+ucw.length;if(sig!==VL.last.ev){VL.last.ev=sig;const miss=[];W.forEach((w,i)=>{if(w&&!cm[i]&&i<=front)miss.push(i+':'+w)});
+  vlog(`check ${k}: ${got}/${real} words (${Math.round(sc*100)}%, needs ${Math.round(th*100)}%)${miss.length?' · missed '+miss.slice(0,10).join(' '):''}${nr.length?' · close: '+nr.map(([q,i])=>i+':'+W[i]+'≈'+seg[q]).join(' '):''}${ucw.length?' · unclear '+ucw.slice(0,8).map(i=>i+':'+W[i]).join(' ')+(allow?` (${cr} count at the end)`:''):''} · last heard «${seg.slice(-6).join(' ')}»`)}}
  clearTimeout(doneT);clearTimeout(hintT);
- if((cm[lastReal]&&sc>=th)||sc>=.999)complete(sc);
+ if((cm[lastReal]&&sce>=th)||sc>=.999)complete(sce);
  else if(sc>=th){if(VL.on&&VL.last.dw!==k+'|'+got){VL.last.dw=k+'|'+got;vlog(`last word not heard yet: ${k} counts as done in 3.5s unless it comes`)}
   doneT=setTimeout(()=>{if(prog.k===k&&wantMic)complete(sc)},3500)} /* last word not heard yet: give time to recall it */
- else if(cm[lastReal]&&wantMic){const n=real-got;  /* you reached the end, but too many words were not heard: say so, instead of waiting quietly */
-  hintT=setTimeout(()=>{if(prog.k!==k||!wantMic||Date.now()-heardAt<1400)return;vlog(`told you ${n} word${n>1?'s were':' was'} not heard in ${k}`);
-   $('heard').textContent=n===1?'A word was not heard: say it again':`${n} words not heard: say them again`;immBar()},1500)}}
+ else if(cm[lastReal]&&wantMic){const n=real-got,need=Math.max(1,need0-got-cr);  /* you reached the end, but too many words were not heard: say so, instead of waiting quietly */
+  hintT=setTimeout(()=>{if(prog.k!==k||!wantMic||Date.now()-heardAt<1400)return;vlog(`told you ${n} word${n>1?'s were':' was'} not heard in ${k}${n>3&&need<n?` (${need} more needed)`:''}`);
+   /* many words: say how many more it takes, so saying a few of the red words again is enough */
+   $('heard').textContent=n===1?'A word was not heard: say it again':n>3&&need<n?`${n} words not heard: say ${need===1?'one':need} of them again`:`${n} words not heard: say them again`;immBar()},1500)}}
 function complete(sc){clearTimeout(doneT);vlog(`ayah ${prog.k||curK()} done (${Math.round(sc*100)}%)`);misLog(prog,true);const e=prog.sid===sid?prog.end:0;segSnap=lastSaid.slice(0,Math.min(e,lastSaid.length));
  busyUntil=Date.now()+700;$('heard').textContent=`✨ ${Math.round(sc*100)}% matched`;grade(1,true)}
 
